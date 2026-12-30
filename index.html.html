@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Legenda Bilíngue - TikFinity Live</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #090d16;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #ffffff;
+    }
+
+    body.transparent-page { background: transparent; }
+
+    .overlay-wrapper {
+      width: 100%;
+      min-height: 33vh;
+      max-height: 98vh;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .panel {
+      background-color: rgba(12, 14, 22, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      height: auto;
+      overflow: visible;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .chat-panel { border-left: 4px solid #38bdf8; }
+    .mic-panel { border-left: 4px solid #a78bfa; }
+
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.6px; margin-bottom: 4px; flex-shrink: 0; gap: 6px;
+    }
+    .chat-panel .panel-header { color: #38bdf8; }
+    .mic-panel .panel-header { color: #a78bfa; }
+
+    .badge {
+      background: rgba(128, 128, 128, 0.35); color: #ffffff;
+      padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 600;
+    }
+
+    .chat-line-row { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+    .user-avatar-wrap {
+      width: 38px; height: 38px; min-width: 38px; border-radius: 50%;
+      overflow: hidden; border: 2px solid #38bdf8; background: rgba(56, 189, 248, 0.25);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 800; color: #ffffff; flex-shrink: 0;
+    }
+    .user-avatar-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .chat-text-col { min-width: 0; flex: 1; }
+    .chat-user { font-weight: 700; color: #38bdf8; margin-right: 6px; }
+
+    .chat-original {
+      font-size: 12px; opacity: 0.9; margin-bottom: 3px;
+      line-height: 1.28; white-space: normal; word-break: break-word;
+    }
+    .chat-translated {
+      font-size: 18px; font-weight: 700; line-height: 1.3;
+      white-space: normal; word-break: break-word;
+    }
+    .chat-extras-list {
+      display: flex; flex-direction: column; gap: 3px; margin-top: 4px;
+    }
+    .chat-translated-extra {
+      font-size: 13px; line-height: 1.28; opacity: 0.95;
+      display: flex; align-items: flex-start; gap: 6px;
+      white-space: normal; word-break: break-word;
+    }
+    .chat-extra-flag {
+      font-size: 9px; font-weight: 800; min-width: 24px; text-align: center;
+      padding: 1px 4px; border-radius: 4px; background: rgba(56, 189, 248, 0.35);
+      color: #ffffff; flex-shrink: 0; margin-top: 2px;
+    }
+
+    .mic-pt {
+      font-size: 17px; font-weight: 700; margin-bottom: 6px; line-height: 1.3;
+      white-space: normal; word-break: break-word;
+    }
+    .translations-grid { display: flex; flex-direction: column; gap: 4px; }
+    .tr-line {
+      display: flex; align-items: flex-start; gap: 6px; font-size: 13px; line-height: 1.28;
+      white-space: normal; word-break: break-word;
+    }
+    .tr-flag {
+      font-size: 10px; font-weight: 800; min-width: 24px; text-align: center;
+      padding: 1px 4px; border-radius: 4px; background: rgba(167, 139, 250, 0.35);
+      color: #ffffff; flex-shrink: 0; margin-top: 2px;
+    }
+
+    /* Botão invisível no canto superior direito até clicar ou abrir com F2 */
+    .controls-toggle {
+      position: fixed; top: 6px; right: 8px; z-index: 2147483647;
+      min-width: 120px; height: 32px;
+      background: #0f172a; color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 999px;
+      padding: 6px 12px; font-size: 12px; font-weight: 600;
+      cursor: pointer; pointer-events: auto; opacity: 0; transition: opacity 0.18s ease;
+    }
+    .controls-toggle.visible, .controls-toggle:focus-visible { opacity: 1; }
+
+    .controls-panel {
+      position: fixed; top: 44px; right: 10px; z-index: 2147483646;
+      width: 320px; max-height: calc(100vh - 56px); overflow-y: auto;
+      background: #0f172a; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.32);
+      border-radius: 12px; padding: 12px; font-size: 12px;
+      display: none; flex-direction: column; gap: 8px; pointer-events: auto;
+    }
+    .controls-panel.open { display: flex; }
+
+    .section-label {
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px;
+      color: #94a3b8; border-top: 1px solid rgba(255, 255, 255, 0.14); padding-top: 6px;
+    }
+    .controls-panel label {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #e2e8f0;
+    }
+    .controls-panel input[type="text"], .controls-panel select {
+      background: #1e293b; color: #ffffff; border: 1px solid #334155;
+      border-radius: 6px; padding: 4px 6px; font-size: 11px; width: 155px;
+    }
+    .controls-panel input[type="range"] { width: 120px; accent-color: #38bdf8; }
+    .val-tag { min-width: 38px; text-align: right; font-size: 11px; color: #7dd3fc; font-weight: 600; }
+    .cfg-feedback { font-size: 11px; color: #4ade80; min-height: 14px; }
+    .cfg-feedback.warn { color: #fbbf24; }
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      flex: 1; background: #2563eb; color: #ffffff; border: none;
+      border-radius: 6px; padding: 6px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .btn.secondary { background: #334155; }
+    .btn.danger { background: #dc2626; }
+    .status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #ef4444; margin-right: 4px; }
+    .status-dot.online { background: #22c55e; }
+  </style>
+</head>
+<body>
+  <button class="controls-toggle" id="toggleControls" type="button" title="Clique ou pressione F2 para abrir configurações">⚙️ Controles (F2)</button>
+
+  <div class="controls-panel" id="controlsPanel">
+    <div>
+      <span class="status-dot" id="wsDot"></span>
+      <span id="wsStatus">TikFinity desconectado</span>
+    </div>
+    <div class="cfg-feedback" id="cfgFeedback"></div>
+
+    <div class="section-label">Aparência da legenda</div>
+    <label>Cor da fonte:
+      <select id="fontColorSelect">
+        <option value="white">Branca</option>
+        <option value="yellow">Amarela</option>
+        <option value="black">Preta</option>
+      </select>
+    </label>
+    <label>Modelo da fonte:
+      <select id="fontFamilySelect">
+        <option value="segoe">Segoe UI (Clean)</option>
+        <option value="arial">Arial (TV/Live)</option>
+        <option value="impact">Impact (Destaque)</option>
+        <option value="trebuchet">Trebuchet MS (Cinema)</option>
+      </select>
+    </label>
+    <label>Tamanho da fonte:
+      <span style="display:flex;align-items:center;gap:4px;">
+        <input type="range" id="fontSizeRange" min="12" max="34" value="18" />
+        <span class="val-tag" id="fontSizeVal">18px</span>
+      </span>
+    </label>
+    <label>Fundo da legenda:
+      <select id="bgColorSelect">
+        <option value="black">Preto</option>
+        <option value="white">Branco</option>
+        <option value="transparent">Transparente</option>
+      </select>
+    </label>
+    <label>Opacidade do fundo:
+      <span style="display:flex;align-items:center;gap:4px;">
+        <input type="range" id="bgOpacityRange" min="0" max="100" value="85" />
+        <span class="val-tag" id="bgOpacityVal">85%</span>
+      </span>
+    </label>
+    <label>Fundo da página transparente: <input type="checkbox" id="pageTransparentToggle" /></label>
+
+    <div class="btn-row">
+      <button class="btn secondary" id="btnResetVisual" type="button">Resetar Visual</button>
+    </div>
+
+    <div class="section-label">Microfone (Manual)</div>
+    <label>Idioma do seu mic:
+      <select id="micLangSelect">
+        <option value="pt-BR">Português (Brasil)</option>
+        <option value="en-US">Inglês (US)</option>
+        <option value="ja-JP">Japonês (JP)</option>
+      </select>
+    </label>
+    <label>Ligar mic ao abrir: <input type="checkbox" id="autoMicToggle" checked /></label>
+
+    <div class="section-label">Conexão &amp; Voz</div>
+    <label>WebSocket URL: <input type="text" id="wsUrl" value="ws://localhost:21213/" /></label>
+    <label>Cumprimentar ao entrar: <input type="checkbox" id="showMemberJoin" checked /></label>
+    <label>Voz (PT-BR): <select id="voiceSelect"></select></label>
+    <label>Ler chat em voz alta: <input type="checkbox" id="ttsEnabled" checked /></label>
+
+    <div class="btn-row">
+      <button class="btn" id="btnReconnect" type="button">Reconectar WS</button>
+      <button class="btn secondary" id="btnMic" type="button">🎤 Ligar Mic</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn secondary" id="btnTestChat" type="button">Testar Chat</button>
+      <button class="btn secondary" id="btnTestMember" type="button">Testar Entrada</button>
+      <button class="btn secondary" id="btnTestMic" type="button">Testar Fala</button>
+    </div>
+  </div>
+
+  <div class="overlay-wrapper">
+    <section class="panel chat-panel" id="chatPanel">
+      <div class="panel-header">
+        <span>💬 Chat ao vivo</span>
+        <span style="display:flex;gap:6px;align-items:center;">
+          <span class="badge" id="queueBadge">Fila: 0</span>
+          <span class="badge" id="chatLangBadge">Auto → PT / ES / EN</span>
+        </span>
+      </div>
+      <div class="chat-line-row">
+        <div class="user-avatar-wrap" id="chatAvatar">3L</div>
+        <div class="chat-text-col">
+          <div class="chat-original" id="chatOriginal">Aguardando mensagem do chat...</div>
+          <div class="chat-translated" id="chatTranslated">
+            <span class="chat-user">@sistema</span>Pronto para traduzir EN→PT+ES e outras línguas→PT+EN.
+          </div>
+          <div class="chat-extras-list" id="chatExtrasList" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel mic-panel" id="micPanel">
+      <div class="panel-header">
+        <span>🎙️ Você falando</span>
+        <span class="badge" id="micStatusBadge">Mic desligado</span>
+      </div>
+      <div class="mic-pt" id="micPt">Pressione F2 (ou clique no canto superior direito) para configurações.</div>
+      <div class="translations-grid">
+        <div class="tr-line"><span class="tr-flag" id="flag1">EN</span><span id="tr1">—</span></div>
+        <div class="tr-line"><span class="tr-flag" id="flag2">ES</span><span id="tr2">—</span></div>
+        <div class="tr-line"><span class="tr-flag" id="flag3">JP</span><span id="tr3">—</span></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const GREETINGS_DB = ["Olá, {user}! Seja muito bem-vindo(a) à live!", "E aí, {user}! Que bom ter você aqui com a gente!", "Bem-vindo(a), {user}! Chega mais e aproveita a transmissão!", "Oi, {user}! Estava faltando você na nossa live!", "Salve, {user}! Puxa uma cadeira e fica à vontade!", "Que alegria ver você aqui, {user}!", "Fala, {user}! Tudo bem por aí? Bem-vindo(a)!", "Atenção, pessoal: {user} acabou de chegar!", "Seja super bem-vindo(a), {user}! Como está seu dia?", "Olha só quem chegou: {user}! Bem-vindo(a) à live!", "Oi, {user}! Muito obrigado(a) por aparecer por aqui!", "Salve salve, {user}! Energia boa com você na live!", "Bem-vindo(a) de volta ou primeira vez, {user}! Fica com a gente!", "Hey, {user}! Que bom que você veio prestigiar a live!", "Chegou o reforço! Bem-vindo(a), {user}!", "Oi, {user}! Sinta-se em casa aqui no chat!", "E aí, {user}! Preparado(a) para uma live incrível?", "Que presença ilustre! Bem-vindo(a), {user}!", "Olá, {user}! Manda um oi no chat pra gente te ver!", "Bem-vindo(a), {user}! Se quiser, diz de onde você está falando!", "Fala comigo, {user}! Seja muito bem-vindo(a)!", "A festa ficou melhor agora que {user} chegou!", "Oi, {user}! Valeu demais por colar na transmissão!", "Salve, {user}! Hoje a live está especial com você aqui!", "Que show ter você por aqui, {user}!", "Olá, {user}! Aproveita, curte e participa do chat!", "Bem-vindo(a), {user}! Espero que você se divirta muito hoje!", "Opa, {user}! Chegou na hora certa!", "Oi, {user}! Que bom ver seu nome aparecendo na tela!", "Seja bem-vindo(a), {user}! Qual a boa de hoje?", "E aí, {user}! Tamo junto na live!", "Olá, {user}! Sua companhia faz toda a diferença!", "Salve, {user}! Fica à vontade pra mandar sua mensagem!", "Bem-vindo(a), {user}! Que seu dia esteja sendo ótimo!", "Olha quem tá na área: {user}!", "Oi, {user}! Chegou trazendo boas vibrações!", "Que honra receber você aqui, {user}!", "Fala, {user}! Manda aquele salve no chat!", "Bem-vindo(a), {user}! A live é sua também!", "Olá, {user}! Espero que goste do conteúdo de hoje!", "Opa! Seja muito bem-vindo(a), {user}!", "Oi, {user}! Muito feliz de você ter entrado!", "Salve, {user}! Pronto(a) pra dar boas risadas hoje?", "Bem-vindo(a), {user}! Senta no sofá virtual e relaxa!", "Chegou bem na hora, {user}! Fica com a gente!", "Olá, {user}! Obrigado(a) por passar aqui na live!", "E aí, {user}! Que bom te encontrar por aqui!", "Bem-vindo(a), {user}! Se gostar, já deixa o seu apoio!", "Fala, {user}! Boa live pra você!", "Oi, {user}! Que legal você ter aparecido!", "Seja bem-vindo(a), {user}! O chat tá liberado!", "Salve, {user}! Como estão as coisas por aí?", "Olha só, {user} entrou na transmissão! Seja bem-vindo(a)!", "Olá, {user}! Fico muito feliz com a sua visita!", "Bem-vindo(a), {user}! Hoje tá animado aqui!", "Opa, {user}! Seja super bem-vindo(a) ao nosso cantinho!", "Oi, {user}! Pode chegar chegando!", "Fala, {user}! Valeu por entrar na live!", "Que maravilha ter você aqui, {user}!", "Olá, {user}! Conta pra gente como foi seu dia!", "Bem-vindo(a), {user}! Curte a live sem pressa!", "Salve, {user}! Vamos animar esse chat!", "E aí, {user}! Que visita boa!", "Oi, {user}! Seu apoio deixa a live mais feliz!", "Seja muito bem-vindo(a), {user}! Aproveita cada minuto!", "Opa! {user} acabou de entrar! Salve!", "Olá, {user}! Pode mandar perguntas ou mensagens no chat!", "Bem-vindo(a), {user}! Estamos muito felizes com sua presença!", "Fala, {user}! Que legal ter você na audiência!", "Oi, {user}! Tudo tranquilo por aí? Bem-vindo(a)!", "Salve, {user}! Já pegou sua água ou café pra acompanhar a live?", "Bem-vindo(a), {user}! A energia aqui acabou de subir!", "Olha quem chegou pra somar: {user}!", "Olá, {user}! Sinta-se totalmente à vontade!", "Oi, {user}! Que bom que o algoritmo te trouxe aqui!", "Seja bem-vindo(a), {user}! Espero te ver mais vezes!", "E aí, {user}! Bora interagir no chat!", "Fala, {user}! Chega mais!", "Salve, {user}! Obrigado(a) por prestigiar!", "Bem-vindo(a), {user}! Aqui é só conversa boa!", "Oi, {user}! Fico feliz demais com sua chegada!", "Olá, {user}! Seja muito bem-vindo(a) ao canal!", "Opa, {user}! Que surpresa boa!", "Bem-vindo(a), {user}! Fica mais um pouquinho com a gente!", "Salve, {user}! Manda um emoji favorito no chat!", "Oi, {user}! A live ficou mais completa agora!", "Seja bem-vindo(a), {user}! Tudo de bom pra você!", "Fala, {user}! Se acomoda aí e aproveita!", "Olá, {user}! Vamos juntos fazer uma ótima live!", "E aí, {user}! Feliz em te receber!", "Bem-vindo(a), {user}! Aproveite a conversa!", "Oi, {user}! Obrigado por dedicar um tempinho à live!", "Salve, {user}! Você é muito bem-vindo(a) aqui!", "Olha só, {user} chegou! Manda um salve, galera!", "Olá, {user}! Que a live deixe seu dia mais leve!", "Bem-vindo(a), {user}! Sempre bom ter gente boa aqui!", "Fala, {user}! Já chegou chegando!", "Oi, {user}! Bem-vindo(a) à transmissão ao vivo!", "Salve, {user}! Aproveita muito!", "Seja muito bem-vindo(a), {user}! É ótimo ter você aqui!"];
+    const STORAGE_KEY = "lumia_legenda_traducao_v1";
+
+    let lastGreetingIdx = -1;
+    function nextGreeting(user) {
+      let idx = Math.floor(Math.random() * GREETINGS_DB.length);
+      if (idx === lastGreetingIdx) idx = (idx + 1) % GREETINGS_DB.length;
+      lastGreetingIdx = idx;
+      return GREETINGS_DB[idx].replace(/\{user\}/g, user);
+    }
+
+    const panels = [document.getElementById("chatPanel"), document.getElementById("micPanel")];
+    const toggleControls = document.getElementById("toggleControls");
+    const controlsPanel = document.getElementById("controlsPanel");
+    const cfgFeedback = document.getElementById("cfgFeedback");
+
+    const fontColorSelect = document.getElementById("fontColorSelect");
+    const fontFamilySelect = document.getElementById("fontFamilySelect");
+    const fontSizeRange = document.getElementById("fontSizeRange");
+    const fontSizeVal = document.getElementById("fontSizeVal");
+    const bgColorSelect = document.getElementById("bgColorSelect");
+    const bgOpacityRange = document.getElementById("bgOpacityRange");
+    const bgOpacityVal = document.getElementById("bgOpacityVal");
+    const pageTransparentToggle = document.getElementById("pageTransparentToggle");
+    const btnResetVisual = document.getElementById("btnResetVisual");
+    const micLangSelect = document.getElementById("micLangSelect");
+    const autoMicToggle = document.getElementById("autoMicToggle");
+    const showMemberJoin = document.getElementById("showMemberJoin");
+    const wsUrlInput = document.getElementById("wsUrl");
+    const ttsEnabled = document.getElementById("ttsEnabled");
+
+    const FONT_MAP = {
+      segoe: '"Segoe UI", system-ui, -apple-system, sans-serif',
+      arial: 'Arial, Helvetica, sans-serif',
+      impact: 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif',
+      trebuchet: '"Trebuchet MS", "Segoe UI", sans-serif'
+    };
+    const COLOR_MAP = {
+      white: { text: "#ffffff", shadow: "0 2px 6px rgba(0, 0, 0, 0.85)" },
+      yellow: { text: "#facc15", shadow: "0 2px 6px rgba(0, 0, 0, 0.88)" },
+      black: { text: "#0f172a", shadow: "0 1px 2px rgba(255, 255, 255, 0.85)" }
+    };
+
+    function showFeedback(msg, isWarn = false) {
+      cfgFeedback.textContent = msg;
+      cfgFeedback.classList.toggle("warn", isWarn);
+      clearTimeout(showFeedback._t);
+      showFeedback._t = setTimeout(() => { cfgFeedback.textContent = ""; }, 2200);
+    }
+
+    function toggleControlsPanel(forceState) {
+      const next = typeof forceState === "boolean" ? forceState : !controlsPanel.classList.contains("open");
+      controlsPanel.classList.toggle("open", next);
+      toggleControls.classList.toggle("visible", next);
+    }
+
+    toggleControls.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleControlsPanel();
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "F2" || (e.ctrlKey && e.altKey && e.key.toLowerCase() === "c")) {
+        e.preventDefault();
+        toggleControlsPanel();
+      } else if (e.key === "Escape" && controlsPanel.classList.contains("open")) {
+        toggleControlsPanel(false);
+      }
+    });
+
+    function applyAppearance(notify = false) {
+      let colorKey = fontColorSelect.value || "white";
+      const fontKey = fontFamilySelect.value || "segoe";
+      const sizePx = Math.max(12, Math.min(34, Number(fontSizeRange.value) || 18));
+      const bgMode = bgColorSelect.value || "black";
+      const opacity = Math.max(0, Math.min(100, Number(bgOpacityRange.value) || 85));
+
+      let warnMsg = "";
+      if (bgMode === "black" && opacity > 40 && colorKey === "black") {
+        colorKey = "white"; fontColorSelect.value = "white"; warnMsg = "Texto ajustado para branco.";
+      } else if (bgMode === "white" && opacity > 40 && colorKey === "white") {
+        colorKey = "black"; fontColorSelect.value = "black"; warnMsg = "Texto ajustado para preto.";
+      } else if (bgMode === "transparent" && opacity === 0 && colorKey === "black") {
+        colorKey = "white"; fontColorSelect.value = "white"; warnMsg = "Texto ajustado para branco.";
+      }
+
+      fontSizeVal.textContent = `${sizePx}px`;
+      bgOpacityVal.textContent = `${opacity}%`;
+
+      const c = COLOR_MAP[colorKey] || COLOR_MAP.white;
+      const fontStack = FONT_MAP[fontKey] || FONT_MAP.segoe;
+
+      document.body.style.fontFamily = fontStack;
+      document.body.classList.toggle("transparent-page", Boolean(pageTransparentToggle.checked));
+
+      const chatOriginal = document.getElementById("chatOriginal");
+      const chatTranslated = document.getElementById("chatTranslated");
+      const micPt = document.getElementById("micPt");
+
+      [chatOriginal, chatTranslated, micPt].forEach(el => {
+        if (!el) return;
+        el.style.color = c.text; el.style.textShadow = c.shadow; el.style.fontFamily = fontStack;
+      });
+      if (chatOriginal) chatOriginal.style.fontSize = `${Math.max(11, Math.round(sizePx * 0.66))}px`;
+      if (chatTranslated) chatTranslated.style.fontSize = `${sizePx}px`;
+      if (micPt) micPt.style.fontSize = `${Math.max(13, Math.round(sizePx * 0.96))}px`;
+
+      document.querySelectorAll(".chat-translated-extra, .tr-line").forEach(line => {
+        line.style.color = c.text; line.style.textShadow = c.shadow;
+        line.style.fontFamily = fontStack; line.style.fontSize = `${Math.max(11, Math.round(sizePx * 0.76))}px`;
+      });
+
+      panels.forEach(panel => {
+        if (bgMode === "transparent") {
+          panel.style.backgroundColor = "transparent";
+          panel.style.borderColor = "rgba(255, 255, 255, 0.16)";
+        } else {
+          const rgb = bgMode === "white" ? "248, 250, 252" : "12, 14, 22";
+          panel.style.backgroundColor = `rgba(${rgb}, ${(opacity / 100).toFixed(2)})`;
+          panel.style.borderColor = bgMode === "white" ? "rgba(15, 23, 42, 0.25)" : "rgba(255, 255, 255, 0.24)";
+        }
+      });
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          colorKey, fontKey, sizePx, bgMode, opacity,
+          pageTransparent: Boolean(pageTransparentToggle.checked),
+          micLang: micLangSelect.value,
+          autoMic: Boolean(autoMicToggle.checked),
+          showMember: Boolean(showMemberJoin.checked),
+          wsUrl: wsUrlInput.value,
+          tts: Boolean(ttsEnabled.checked)
+        }));
+      } catch {}
+
+      if (warnMsg) showFeedback(warnMsg, true);
+      else if (notify) showFeedback("Configuração aplicada");
+    }
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const s = JSON.parse(raw);
+        if (s.colorKey) fontColorSelect.value = s.colorKey;
+        if (s.fontKey) fontFamilySelect.value = s.fontKey;
+        if (s.sizePx) fontSizeRange.value = s.sizePx;
+        if (s.bgMode) bgColorSelect.value = s.bgMode;
+        if (s.opacity !== undefined) bgOpacityRange.value = s.opacity;
+        if (s.pageTransparent !== undefined) pageTransparentToggle.checked = Boolean(s.pageTransparent);
+        if (s.micLang) micLangSelect.value = s.micLang;
+        if (s.autoMic !== undefined) autoMicToggle.checked = Boolean(s.autoMic);
+        if (s.showMember !== undefined) showMemberJoin.checked = Boolean(s.showMember);
+        if (s.wsUrl) wsUrlInput.value = s.wsUrl;
+        if (s.tts !== undefined) ttsEnabled.checked = Boolean(s.tts);
+      } catch {}
+    }
+
+    btnResetVisual.addEventListener("click", () => {
+      fontColorSelect.value = "white"; fontFamilySelect.value = "segoe";
+      fontSizeRange.value = "18"; bgColorSelect.value = "black";
+      bgOpacityRange.value = "85"; pageTransparentToggle.checked = false;
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      applyAppearance(false);
+      showFeedback("Visual restaurado!");
+    });
+
+    [
+      fontColorSelect, fontFamilySelect, fontSizeRange,
+      bgColorSelect, bgOpacityRange, pageTransparentToggle,
+      autoMicToggle, showMemberJoin, wsUrlInput, ttsEnabled
+    ].forEach(el => {
+      el.addEventListener("input", () => applyAppearance(true));
+      el.addEventListener("change", () => applyAppearance(true));
+    });
+
+    loadSettings();
+    applyAppearance(false);
+
+    const wsDot = document.getElementById("wsDot");
+    const wsStatus = document.getElementById("wsStatus");
+    const voiceSelect = document.getElementById("voiceSelect");
+    const btnReconnect = document.getElementById("btnReconnect");
+    const btnMic = document.getElementById("btnMic");
+    const btnTestChat = document.getElementById("btnTestChat");
+    const btnTestMember = document.getElementById("btnTestMember");
+    const btnTestMic = document.getElementById("btnTestMic");
+
+    const chatAvatar = document.getElementById("chatAvatar");
+    const chatLangBadge = document.getElementById("chatLangBadge");
+    const queueBadge = document.getElementById("queueBadge");
+    const chatExtrasList = document.getElementById("chatExtrasList");
+
+    const micStatusBadge = document.getElementById("micStatusBadge");
+    const flag1 = document.getElementById("flag1");
+    const flag2 = document.getElementById("flag2");
+    const flag3 = document.getElementById("flag3");
+    const tr1 = document.getElementById("tr1");
+    const tr2 = document.getElementById("tr2");
+    const tr3 = document.getElementById("tr3");
+
+    function getInitials(name = "?") {
+      const clean = String(name).trim();
+      if (!clean) return "?";
+      const parts = clean.split(/\s+/);
+      return (parts[0][0] + (parts[1]?.[0] || "")).toUpperCase();
+    }
+
+    function renderAvatar(containerEl, name, avatarUrl) {
+      const initials = getInitials(name);
+      containerEl.textContent = initials;
+      if (!avatarUrl) return;
+      const img = document.createElement("img");
+      img.src = avatarUrl; img.alt = name; img.referrerPolicy = "no-referrer";
+      img.onerror = () => { containerEl.textContent = initials; };
+      containerEl.innerHTML = ""; containerEl.appendChild(img);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function renderChatExtras(items) {
+      if (!items || !items.length) {
+        chatExtrasList.innerHTML = "";
+        chatExtrasList.style.display = "none";
+        return;
+      }
+      chatExtrasList.innerHTML = items.map(it =>
+        `<div class="chat-translated-extra"><span class="chat-extra-flag">${escapeHtml(it.flag)}</span><span>${escapeHtml(it.text)}</span></div>`
+      ).join("");
+      chatExtrasList.style.display = "flex";
+    }
+
+    async function translateText(text, targetLang, sourceLang = "auto") {
+      try {
+        const url = "https://translate.googleapis.com/translate_a/single?client=gtx" +
+          `&sl=${encodeURIComponent(sourceLang)}&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(text)}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP");
+        const data = await res.json();
+        return { translated: (data[0] || []).map(p => p[0]).join("") || text, detectedLang: data[2] || sourceLang };
+      } catch {
+        return { translated: text, detectedLang: sourceLang };
+      }
+    }
+
+    let voices = [];
+    const mediaQueue = [];
+    let isQueueRunning = false;
+
+    function loadVoices() {
+      try {
+        if (!("speechSynthesis" in window)) return;
+        voices = window.speechSynthesis.getVoices() || [];
+        voiceSelect.innerHTML = "";
+        const ptVoices = voices.filter(v => v.lang.toLowerCase().startsWith("pt"));
+        const list = ptVoices.length ? ptVoices : voices;
+        list.forEach((v, i) => {
+          const opt = document.createElement("option");
+          opt.value = v.name; opt.textContent = `${v.name} (${v.lang})`;
+          if (v.lang.toLowerCase().includes("pt-br") && i === 0) opt.selected = true;
+          voiceSelect.appendChild(opt);
+        });
+      } catch {}
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+      loadVoices();
+    }
+
+    function updateQueueBadge() {
+      queueBadge.textContent = `Fila: ${mediaQueue.length}`;
+    }
+
+    function enqueueEvent(taskFn) {
+      mediaQueue.push(taskFn);
+      if (mediaQueue.length > 10) {
+        mediaQueue.splice(0, mediaQueue.length - 2);
+      }
+      updateQueueBadge();
+      processMediaQueue();
+    }
+
+    function speakAndWait(text) {
+      return new Promise((resolve) => {
+        if (!ttsEnabled.checked || !text || !("speechSynthesis" in window)) {
+          setTimeout(resolve, 900);
+          return;
+        }
+        try {
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = "pt-BR";
+          utter.rate = 1.04;
+          const selected = voices.find(v => v.name === voiceSelect.value);
+          if (selected) utter.voice = selected;
+
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            resolve();
+          };
+          utter.onend = finish;
+          utter.onerror = finish;
+          setTimeout(finish, Math.min(25000, Math.max(4000, text.length * 110)));
+          window.speechSynthesis.speak(utter);
+        } catch {
+          resolve();
+        }
+      });
+    }
+
+    async function processMediaQueue() {
+      if (isQueueRunning || mediaQueue.length === 0) return;
+      isQueueRunning = true;
+      while (mediaQueue.length > 0) {
+        const task = mediaQueue.shift();
+        updateQueueBadge();
+        try {
+          await task();
+        } catch (e) {
+          console.warn("Erro na fila:", e);
+        }
+      }
+      isQueueRunning = false;
+      updateQueueBadge();
+    }
+
+    function handleChatMessage(user, comment, avatarUrl = "") {
+      if (!comment || !comment.trim()) return;
+      enqueueEvent(async () => {
+        renderAvatar(chatAvatar, user, avatarUrl);
+        const ptRes = await translateText(comment.trim(), "pt", "auto");
+        const lang = (ptRes.detectedLang || "auto").toLowerCase();
+        const langUpper = lang.toUpperCase();
+        const origEl = document.getElementById("chatOriginal");
+        const transEl = document.getElementById("chatTranslated");
+
+        if (lang.startsWith("pt")) {
+          chatLangBadge.textContent = "PT";
+          origEl.textContent = `@${user} (Português)`;
+          transEl.innerHTML = `<span class="chat-user">@${escapeHtml(user)}</span>${escapeHtml(comment)}`;
+          renderChatExtras([]);
+          applyAppearance(false);
+          await speakAndWait(`${user} disse: ${comment}`);
+        } else if (lang.startsWith("en")) {
+          const esRes = await translateText(comment.trim(), "es", "en");
+          chatLangBadge.textContent = "EN → PT + ES";
+          origEl.textContent = `@${user} [EN]: ${comment}`;
+          transEl.innerHTML = `<span class="chat-user">@${escapeHtml(user)}</span>${escapeHtml(ptRes.translated)}`;
+          renderChatExtras([{ flag: "ES", text: esRes.translated }]);
+          applyAppearance(false);
+          await speakAndWait(`${user} disse: ${ptRes.translated}`);
+        } else {
+          const enRes = await translateText(comment.trim(), "en", lang);
+          chatLangBadge.textContent = `${langUpper} → PT + EN`;
+          origEl.textContent = `@${user} [${langUpper}]: ${comment}`;
+          transEl.innerHTML = `<span class="chat-user">@${escapeHtml(user)}</span>${escapeHtml(ptRes.translated)}`;
+          renderChatExtras([{ flag: "EN", text: enRes.translated }]);
+          applyAppearance(false);
+          await speakAndWait(`${user} disse: ${ptRes.translated}`);
+        }
+      });
+    }
+
+    function handleMemberJoin(user, avatarUrl = "") {
+      if (!showMemberJoin.checked) return;
+      const greet = nextGreeting(user);
+      enqueueEvent(async () => {
+        renderAvatar(chatAvatar, user, avatarUrl);
+        chatLangBadge.textContent = "ENTROU";
+        document.getElementById("chatOriginal").textContent = `@${user} entrou na live`;
+        document.getElementById("chatTranslated").innerHTML =
+          `<span class="chat-user">@${escapeHtml(user)}</span>${escapeHtml(greet)}`;
+        renderChatExtras([]);
+        applyAppearance(false);
+        await speakAndWait(greet);
+      });
+    }
+
+    let ws = null;
+    function connectWS() {
+      if (ws) { try { ws.close(); } catch {} }
+      const url = wsUrlInput.value.trim() || "ws://localhost:21213/";
+      try {
+        ws = new WebSocket(url);
+        ws.onopen = () => { wsDot.classList.add("online"); wsStatus.textContent = "TikFinity conectado"; };
+        ws.onclose = () => { wsDot.classList.remove("online"); wsStatus.textContent = "TikFinity desconectado"; };
+        ws.onerror = () => { wsDot.classList.remove("online"); wsStatus.textContent = "Erro na conexão WS"; };
+        ws.onmessage = (event) => {
+          try {
+            const payload = JSON.parse(event.data);
+            const data = payload.data || {};
+            const user = data.nickname || data.uniqueId || "Espectador";
+            const avatar = data.profilePictureUrl || data.avatarUrl || data.userAvatar || data.profileImage || "";
+            if (payload.event === "member" || payload.event === "join") {
+              handleMemberJoin(user, avatar);
+            } else if (payload.event === "chat") {
+              handleChatMessage(user, data.comment || "", avatar);
+            }
+          } catch {}
+        };
+      } catch { wsStatus.textContent = "URL inválida"; }
+    }
+    btnReconnect.addEventListener("click", connectWS);
+    connectWS();
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let micActive = false;
+    let micStarting = false;
+    let micPermissionGranted = false;
+    let persistentMicStream = null;
+
+    function getTargetLanguagesForMic(micLang) {
+      if (micLang.startsWith("en")) return [
+        { code: "pt", label: "PT" },
+        { code: "es", label: "ES" },
+        { code: "ja", label: "JP" }
+      ];
+      if (micLang.startsWith("ja")) return [
+        { code: "pt", label: "PT" },
+        { code: "en", label: "EN" },
+        { code: "es", label: "ES" }
+      ];
+      return [
+        { code: "en", label: "EN" },
+        { code: "es", label: "ES" },
+        { code: "ja", label: "JP" }
+      ];
+    }
+
+    function updateMicFlagsUI() {
+      const targets = getTargetLanguagesForMic(micLangSelect.value);
+      flag1.textContent = targets[0].label;
+      flag2.textContent = targets[1].label;
+      flag3.textContent = targets[2].label;
+    }
+    updateMicFlagsUI();
+
+    async function updateMySubtitle(textSpoken) {
+      if (!textSpoken || !textSpoken.trim()) return;
+      document.getElementById("micPt").textContent = textSpoken;
+      const src = micLangSelect.value.split("-")[0];
+      const targets = getTargetLanguagesForMic(micLangSelect.value);
+      const [r1, r2, r3] = await Promise.all(
+        targets.map(t => translateText(textSpoken, t.code, src))
+      );
+      tr1.textContent = r1.translated;
+      tr2.textContent = r2.translated;
+      tr3.textContent = r3.translated;
+      applyAppearance(false);
+    }
+
+    function resetMicUi(label = "Mic desligado") {
+      micActive = false; micStarting = false;
+      try { recognition?.abort(); } catch {}
+      micStatusBadge.textContent = label;
+      btnMic.textContent = "🎤 Ligar Mic";
+      btnMic.classList.remove("danger"); btnMic.classList.add("secondary");
+    }
+
+    async function acquireMicPermissionOnce() {
+      if (micPermissionGranted) return true;
+      if (!navigator.mediaDevices?.getUserMedia) { micPermissionGranted = true; return true; }
+      try {
+        if (!persistentMicStream) {
+          persistentMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        }
+        micPermissionGranted = true;
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function initRecognition() {
+      if (!SpeechRecognition) { micStatusBadge.textContent = "Sem suporte a mic"; return; }
+      recognition = new SpeechRecognition();
+      recognition.lang = micLangSelect.value || "pt-BR";
+      recognition.continuous = true;
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        micStarting = false; micActive = true;
+        micStatusBadge.textContent = `Ouvindo (${recognition.lang})`;
+        btnMic.textContent = "🛑 Parar Mic";
+        btnMic.classList.add("danger"); btnMic.classList.remove("secondary");
+      };
+
+      recognition.onresult = (event) => {
+        const last = event.results[event.results.length - 1];
+        if (last && last[0]) updateMySubtitle(last[0].transcript);
+      };
+
+      recognition.onerror = (e) => {
+        micStarting = false;
+        if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+          micPermissionGranted = false;
+          resetMicUi("Permissão negada no navegador");
+          return;
+        }
+        if (e.error === "audio-capture") { resetMicUi("Sem microfone"); return; }
+        if (e.error === "aborted") return;
+      };
+
+      recognition.onend = () => {
+        micStarting = false;
+        if (!micActive) { resetMicUi("Mic desligado"); return; }
+        setTimeout(() => {
+          if (!micActive || micStarting || !micPermissionGranted) return;
+          micStarting = true;
+          try { recognition.start(); } catch { micStarting = false; }
+        }, 800);
+      };
+    }
+
+    async function startMicOnce() {
+      if (!recognition || micActive || micStarting) return;
+      micStarting = true;
+      recognition.lang = micLangSelect.value || "pt-BR";
+      micStatusBadge.textContent = "Ativando mic...";
+      const ok = await acquireMicPermissionOnce();
+      if (!ok) { resetMicUi("Libere o mic no cadeado do navegador"); return; }
+      micActive = true;
+      try { recognition.start(); } catch { micStarting = false; }
+    }
+
+    initRecognition();
+
+    micLangSelect.addEventListener("change", () => {
+      updateMicFlagsUI();
+      applyAppearance(true);
+      if (recognition) {
+        const wasActive = micActive;
+        recognition.lang = micLangSelect.value || "pt-BR";
+        if (wasActive) {
+          try { recognition.abort(); } catch {}
+          setTimeout(() => startMicOnce(), 350);
+        }
+      }
+    });
+
+    btnMic.addEventListener("click", () => {
+      if (!recognition) return;
+      if (micActive || micStarting) resetMicUi("Mic desligado");
+      else startMicOnce();
+    });
+
+    if (autoMicToggle.checked) {
+      setTimeout(() => startMicOnce(), 500);
+    }
+
+    const sampleChats = [
+      { user: "Mike_USA", msg: "Hello from New York! I love your live!", avatar: "" },
+      { user: "Yuki_JP", msg: "こんにちは！とても楽しい配信ですね！", avatar: "" },
+      { user: "Mei_CN", msg: "你好！你的直播非常有趣！", avatar: "" },
+      { user: "Ana_BR", msg: "Boa noite, pessoal! Tudo certo por aí?", avatar: "" }
+    ];
+    let sampleIdx = 0;
+
+    btnTestChat.addEventListener("click", () => {
+      const s = sampleChats[sampleIdx % sampleChats.length];
+      sampleIdx++;
+      handleChatMessage(s.user, s.msg, s.avatar);
+    });
+    btnTestMember.addEventListener("click", () => {
+      const s = sampleChats[sampleIdx % sampleChats.length];
+      sampleIdx++;
+      handleMemberJoin(s.user, s.avatar);
+    });
+    btnTestMic.addEventListener("click", () => {
+      const lang = micLangSelect.value;
+      if (lang.startsWith("en")) updateMySubtitle("Welcome to my live stream! Thanks for watching!");
+      else if (lang.startsWith("ja")) updateMySubtitle("配信に来てくれてありがとう！楽しんでください！");
+      else updateMySubtitle("Obrigado por assistir à live! Sejam todos muito bem-vindos!");
+    });
+  </script>
+</body>
+</html>
