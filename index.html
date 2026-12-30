@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Legenda Bilíngue v7 - TikFinity Live</title>
+  <title>Legenda Bilíngue v18 - TikFinity Live</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -162,6 +162,16 @@
     }
     .tr-flag.extra { background: rgba(56, 189, 248, 0.48); }
     .tr-flag.fifth { background: rgba(250, 204, 21, 0.35); color: #fef08a; }
+    .music-all-langs-grid {
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 4px;
+    }
+    .tr-flag.music-lang {
+      background: rgba(56, 189, 248, 0.35);
+      color: #e0f2fe;
+    }
 
     .controls-toggle {
       position: fixed; top: 6px; right: 8px; z-index: 2147483647;
@@ -169,7 +179,7 @@
       background: #0f172a; color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 999px;
       padding: 6px 12px; font-size: 12px; font-weight: 600;
-      cursor: pointer; pointer-events: auto; opacity: 0; transition: opacity 0.18s ease;
+      cursor: pointer; pointer-events: auto; opacity: 0.9; transition: opacity 0.18s ease;
     }
     .controls-toggle.visible, .controls-toggle:focus-visible { opacity: 1; }
 
@@ -246,6 +256,33 @@
       border-radius: 4px; padding: 2px 5px; font-size: 9px; font-weight: 700; cursor: pointer;
     }
     .mini-btn:hover { background: #334155; }
+    .playlist-item.dragging {
+      opacity: 0.45;
+      border-style: dashed;
+      border-color: #38bdf8;
+    }
+    .playlist-item.drag-over {
+      border-top: 2px solid #38bdf8;
+    }
+    .mini-btn.danger-btn {
+      background: rgba(220, 38, 38, 0.35);
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+    }
+    .mini-btn.danger-btn:hover {
+      background: rgba(220, 38, 38, 0.7);
+    }
+    .drag-handle {
+      cursor: grab;
+      color: #94a3b8;
+      font-size: 11px;
+      padding: 0 3px;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .drag-handle:active {
+      cursor: grabbing;
+    }
     .lyric-line-bar {
       display: flex; justify-content: space-between; align-items: center; gap: 6px;
       font-size: 10px; color: #cbd5e1;
@@ -354,6 +391,10 @@
         <span id="plCountLabel">Playlist: 0 / 50 músicas</span>
         <span id="plNowPlaying">Nenhuma</span>
       </div>
+      <label>Auto-transcrição sem SRT/TXT (com erros):
+        <input type="checkbox" id="musicAutoSttToggle" checked />
+      </label>
+      <div id="musicSttStatus" style="font-size:10px;color:#fbbf24;min-height:14px;">Transcrição: aguardando modo música</div>
       <label>Músicas (até 50):
         <input type="file" id="musicFilesInput" accept="audio/*,.mp3,.wav,.ogg,.m4a" multiple />
       </label>
@@ -378,6 +419,7 @@
         <button class="btn secondary" id="btnApplyLyric" type="button">Salvar &amp; Traduzir</button>
       </div>
       <div class="btn-row">
+        <button class="btn" id="btnToggleInputMode" type="button">🎙️ Modo: Microfone</button>
         <button class="btn secondary" id="btnAutoLyricCycle" type="button">🔄 Auto-Legenda: OFF</button>
         <button class="btn secondary" id="btnClearPlaylist" type="button">Limpar</button>
       </div>
@@ -388,13 +430,20 @@
       <button class="btn secondary" id="btnResetVisual" type="button">Resetar Tudo Visual</button>
     </div>
 
-    <div class="section-label">Microfone &amp; 5ª Linha Extra</div>
+    <div class="section-label">Microfone &amp; Idiomas (1 a 5)</div>
     <label>Idioma do seu mic:
       <select id="micLangSelect">
         <option value="pt-BR">Português (Brasil)</option>
         <option value="en-US">Inglês (US)</option>
         <option value="es-ES">Espanhol (ES)</option>
         <option value="ja-JP">Japonês (JP)</option>
+        <option value="fr-FR">Francês (FR)</option>
+        <option value="de-DE">Alemão (DE)</option>
+        <option value="it-IT">Italiano (IT)</option>
+        <option value="ko-KR">Coreano (KO)</option>
+        <option value="ru-RU">Russo (RU)</option>
+        <option value="zh-CN">Chinês (ZH)</option>
+        <option value="ar-SA">Árabe (AR)</option>
       </select>
     </label>
     <label>5ª língua (comando de voz):
@@ -409,12 +458,42 @@
         <option value="ar">Árabe (AR)</option>
       </select>
     </label>
+    <div class="media-block">
+      <div class="media-block-title">🌐 Ligar / Desligar idiomas da fala</div>
+      <label>4ª linha (idioma do chat): <input type="checkbox" id="toggleLang4" checked /></label>
+      <label>5ª linha (comando de voz): <input type="checkbox" id="toggleLang5" checked /></label>
+      <div class="section-label" style="margin-top:4px;padding-top:4px;">Outras línguas na fala</div>
+      <label>Português (PT): <input type="checkbox" id="toggleExtra_pt" /></label>
+      <label>Inglês (EN): <input type="checkbox" id="toggleExtra_en" checked /></label>
+      <label>Espanhol (ES): <input type="checkbox" id="toggleExtra_es" checked /></label>
+      <label>Japonês (JP): <input type="checkbox" id="toggleExtra_ja" checked /></label>
+      <label>Francês (FR): <input type="checkbox" id="toggleExtra_fr" /></label>
+      <label>Alemão (DE): <input type="checkbox" id="toggleExtra_de" /></label>
+      <label>Italiano (IT): <input type="checkbox" id="toggleExtra_it" /></label>
+      <label>Coreano (KO): <input type="checkbox" id="toggleExtra_ko" /></label>
+      <label>Russo (RU): <input type="checkbox" id="toggleExtra_ru" /></label>
+      <label>Chinês (ZH): <input type="checkbox" id="toggleExtra_zh-CN" /></label>
+      <label>Árabe (AR): <input type="checkbox" id="toggleExtra_ar" /></label>
+      <div class="btn-row">
+        <button class="btn" id="btnAllLangsOn" type="button">Ligar Todos</button>
+        <button class="btn secondary" id="btnAllLangsOff" type="button">Desligar Todos</button>
+      </div>
+    </div>
     <label>Ligar mic ao abrir: <input type="checkbox" id="autoMicToggle" checked /></label>
 
     <div class="section-label">Conexão &amp; Voz</div>
     <label>WebSocket URL: <input type="text" id="wsUrl" value="ws://localhost:21213/" /></label>
     <label>Cumprimentar ao entrar: <input type="checkbox" id="showMemberJoin" checked /></label>
-    <label>Voz (PT-BR): <select id="voiceSelect"></select></label>
+    <label>Voz principal (PT-BR): <select id="voiceSelect"></select></label>
+    <label>Voz nativa (estrangeiro):
+      <select id="nativeVoiceGender">
+        <option value="auto">Automática (disponível)</option>
+        <option value="female">Feminina (preferencial)</option>
+        <option value="male">Masculina (preferencial)</option>
+      </select>
+    </label>
+    <label>Ler minha fala em voz alta (Maria/Daniel/Google): <input type="checkbox" id="speakMyMicToggle" /></label>
+    <label>Falar minha fala na língua do chat: <input type="checkbox" id="speakMicNativeToggle" checked /></label>
     <label>Ler chat em voz alta: <input type="checkbox" id="ttsEnabled" checked /></label>
 
     <div class="btn-row">
@@ -470,6 +549,8 @@
           <div class="tr-line"><span class="tr-flag" id="flag3">JP</span><span id="tr3">—</span></div>
           <div class="tr-line extra-lang" id="extraMicRow" style="display:none;"><span class="tr-flag extra" id="flagExtra">CHAT</span><span id="trExtra">—</span></div>
           <div class="tr-line extra-lang" id="fifthMicRow" style="display:none;"><span class="tr-flag fifth" id="flagFifth">FR</span><span id="trFifth">—</span></div>
+          <div class="music-all-langs-grid" id="micExtraLangsGrid"></div>
+          <div class="music-all-langs-grid" id="musicAllLangsGrid"></div>
         </div>
       </div>
     </section>
@@ -477,7 +558,7 @@
 
   <script>
     const GREETINGS_DB = ["Olá, {user}! Seja muito bem-vindo(a) à live!", "E aí, {user}! Que bom ter você aqui com a gente!", "Bem-vindo(a), {user}! Chega mais e aproveita a transmissão!", "Oi, {user}! Estava faltando você na nossa live!", "Salve, {user}! Puxa uma cadeira e fica à vontade!", "Que alegria ver você aqui, {user}!", "Fala, {user}! Tudo bem por aí? Bem-vindo(a)!", "Atenção, pessoal: {user} acabou de chegar!", "Seja super bem-vindo(a), {user}! Como está seu dia?", "Olha só quem chegou: {user}! Bem-vindo(a) à live!", "Oi, {user}! Muito obrigado(a) por aparecer por aqui!", "Salve salve, {user}! Energia boa com você na live!", "Bem-vindo(a) de volta ou primeira vez, {user}! Fica com a gente!", "Hey, {user}! Que bom que você veio prestigiar a live!", "Chegou o reforço! Bem-vindo(a), {user}!", "Oi, {user}! Sinta-se em casa aqui no chat!", "E aí, {user}! Preparado(a) para uma live incrível?", "Que presença ilustre! Bem-vindo(a), {user}!", "Olá, {user}! Manda um oi no chat pra gente te ver!", "Bem-vindo(a), {user}! Se quiser, diz de onde você está falando!", "Fala comigo, {user}! Seja muito bem-vindo(a)!", "A festa ficou melhor agora que {user} chegou!", "Oi, {user}! Valeu demais por colar na transmissão!", "Salve, {user}! Hoje a live está especial com você aqui!", "Que show ter você por aqui, {user}!", "Olá, {user}! Aproveita, curte e participa do chat!", "Bem-vindo(a), {user}! Espero que você se divirta muito hoje!", "Opa, {user}! Chegou na hora certa!", "Oi, {user}! Que bom ver seu nome aparecendo na tela!", "Seja bem-vindo(a), {user}! Qual a boa de hoje?", "E aí, {user}! Tamo junto na live!", "Olá, {user}! Sua companhia faz toda a diferença!", "Salve, {user}! Fica à vontade pra mandar sua mensagem!", "Bem-vindo(a), {user}! Que seu dia esteja sendo ótimo!", "Olha quem tá na área: {user}!", "Oi, {user}! Chegou trazendo boas vibrações!", "Que honra receber você aqui, {user}!", "Fala, {user}! Manda aquele salve no chat!", "Bem-vindo(a), {user}! A live é sua também!", "Olá, {user}! Espero que goste do conteúdo de hoje!", "Opa! Seja muito bem-vindo(a), {user}!", "Oi, {user}! Muito feliz de você ter entrado!", "Salve, {user}! Pronto(a) pra dar boas risadas hoje?", "Bem-vindo(a), {user}! Senta no sofá virtual e relaxa!", "Chegou bem na hora, {user}! Fica com a gente!", "Olá, {user}! Obrigado(a) por passar aqui na live!", "E aí, {user}! Que bom te encontrar por aqui!", "Bem-vindo(a), {user}! Se gostar, já deixa o seu apoio!", "Fala, {user}! Boa live pra você!", "Oi, {user}! Que legal você ter aparecido!", "Seja bem-vindo(a), {user}! O chat tá liberado!", "Salve, {user}! Como estão as coisas por aí?", "Olha só, {user} entrou na transmissão! Seja bem-vindo(a)!", "Olá, {user}! Fico muito feliz com a sua visita!", "Bem-vindo(a), {user}! Hoje tá animado aqui!", "Opa, {user}! Seja super bem-vindo(a) ao nosso cantinho!", "Oi, {user}! Pode chegar chegando!", "Fala, {user}! Valeu por entrar na live!", "Que maravilha ter você aqui, {user}!", "Olá, {user}! Conta pra gente como foi seu dia!", "Bem-vindo(a), {user}! Curte a live sem pressa!", "Salve, {user}! Vamos animar esse chat!", "E aí, {user}! Que visita boa!", "Oi, {user}! Seu apoio deixa a live mais feliz!", "Seja muito bem-vindo(a), {user}! Aproveita cada minuto!", "Opa! {user} acabou de entrar! Salve!", "Olá, {user}! Pode mandar perguntas ou mensagens no chat!", "Bem-vindo(a), {user}! Estamos muito felizes com sua presença!", "Fala, {user}! Que legal ter você na audiência!", "Oi, {user}! Tudo tranquilo por aí? Bem-vindo(a)!", "Salve, {user}! Já pegou sua água ou café pra acompanhar a live?", "Bem-vindo(a), {user}! A energia aqui acabou de subir!", "Olha quem chegou pra somar: {user}!", "Olá, {user}! Sinta-se totalmente à vontade!", "Oi, {user}! Que bom que o algoritmo te trouxe aqui!", "Seja bem-vindo(a), {user}! Espero te ver mais vezes!", "E aí, {user}! Bora interagir no chat!", "Fala, {user}! Chega mais!", "Salve, {user}! Obrigado(a) por prestigiar!", "Bem-vindo(a), {user}! Aqui é só conversa boa!", "Oi, {user}! Fico feliz demais com sua chegada!", "Olá, {user}! Seja muito bem-vindo(a) ao canal!", "Opa, {user}! Que surpresa boa!", "Bem-vindo(a), {user}! Fica mais um pouquinho com a gente!", "Salve, {user}! Manda um emoji favorito no chat!", "Oi, {user}! A live ficou mais completa agora!", "Seja bem-vindo(a), {user}! Tudo de bom pra você!", "Fala, {user}! Se acomoda aí e aproveita!", "Olá, {user}! Vamos juntos fazer uma ótima live!", "E aí, {user}! Feliz em te receber!", "Bem-vindo(a), {user}! Aproveite a conversa!", "Oi, {user}! Obrigado por dedicar um tempinho à live!", "Salve, {user}! Você é muito bem-vindo(a) aqui!", "Olha só, {user} chegou! Manda um salve, galera!", "Olá, {user}! Que a live deixe seu dia mais leve!", "Bem-vindo(a), {user}! Sempre bom ter gente boa aqui!", "Fala, {user}! Já chegou chegando!", "Oi, {user}! Bem-vindo(a) à transmissão ao vivo!", "Salve, {user}! Aproveita muito!", "Seja muito bem-vindo(a), {user}! É ótimo ter você aqui!"];
-    const STORAGE_KEY = "lumia_legenda_traducao_v7";
+    const STORAGE_KEY = "lumia_legenda_traducao_v18";
 
     let lastGreetingIdx = -1;
     function nextGreeting(user) {
@@ -510,6 +591,19 @@
     const showMemberJoin = document.getElementById("showMemberJoin");
     const wsUrlInput = document.getElementById("wsUrl");
     const ttsEnabled = document.getElementById("ttsEnabled");
+    const musicAutoSttToggle = document.getElementById("musicAutoSttToggle");
+    const toggleLang4 = document.getElementById("toggleLang4");
+    const nativeVoiceGender = document.getElementById("nativeVoiceGender");
+    const speakMyMicToggle = document.getElementById("speakMyMicToggle");
+    const speakMicNativeToggle = document.getElementById("speakMicNativeToggle");
+    const toggleLang5 = document.getElementById("toggleLang5");
+    const btnAllLangsOn = document.getElementById("btnAllLangsOn");
+    const btnAllLangsOff = document.getElementById("btnAllLangsOff");
+    const EXTRA_LANG_CODES = ["pt", "en", "es", "ja", "fr", "de", "it", "ko", "ru", "zh-CN", "ar"];
+    const extraLangCheckboxes = {};
+    EXTRA_LANG_CODES.forEach(code => {
+      extraLangCheckboxes[code] = document.getElementById(`toggleExtra_${code}`);
+    });
 
     const mediaSlots = {
       full: {
@@ -598,6 +692,19 @@
         toggleControlsPanel();
       } else if (e.key === "Escape" && controlsPanel.classList.contains("open")) {
         toggleControlsPanel(false);
+      } else if (
+        controlsPanel.classList.contains("open") &&
+        (e.key === "ArrowUp" || e.key === "ArrowDown") &&
+        currentTrackIdx >= 0 &&
+        playlist.length > 1
+      ) {
+        const tag = (document.activeElement?.tagName || "").toLowerCase();
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        e.preventDefault();
+        const targetIdx = e.key === "ArrowUp" ? currentTrackIdx - 1 : currentTrackIdx + 1;
+        if (targetIdx >= 0 && targetIdx < playlist.length) {
+          moveTrack(currentTrackIdx, targetIdx);
+        }
       }
     });
 
@@ -712,7 +819,16 @@
           autoMic: Boolean(autoMicToggle.checked),
           showMember: Boolean(showMemberJoin.checked),
           wsUrl: wsUrlInput.value,
-          tts: Boolean(ttsEnabled.checked)
+          tts: Boolean(ttsEnabled.checked),
+          musicAutoStt: Boolean(musicAutoSttToggle.checked),
+          nativeVoiceGender: nativeVoiceGender.value || "auto",
+          speakMyMic: Boolean(speakMyMicToggle.checked),
+          speakMicNative: Boolean(speakMicNativeToggle.checked),
+          langToggles: {
+            l4: Boolean(toggleLang4.checked),
+            l5: Boolean(toggleLang5.checked),
+            extras: Object.fromEntries(EXTRA_LANG_CODES.map(c => [c, Boolean(extraLangCheckboxes[c]?.checked)]))
+          }
         }));
       } catch {}
     }
@@ -807,6 +923,21 @@
         if (s.showMember !== undefined) showMemberJoin.checked = Boolean(s.showMember);
         if (s.wsUrl) wsUrlInput.value = s.wsUrl;
         if (s.tts !== undefined) ttsEnabled.checked = Boolean(s.tts);
+        if (s.musicAutoStt !== undefined) musicAutoSttToggle.checked = Boolean(s.musicAutoStt);
+        if (s.nativeVoiceGender) nativeVoiceGender.value = s.nativeVoiceGender;
+        if (s.speakMyMic !== undefined) speakMyMicToggle.checked = Boolean(s.speakMyMic);
+        if (s.speakMicNative !== undefined) speakMicNativeToggle.checked = Boolean(s.speakMicNative);
+        if (s.langToggles) {
+          if (s.langToggles.l4 !== undefined) toggleLang4.checked = Boolean(s.langToggles.l4);
+          if (s.langToggles.l5 !== undefined) toggleLang5.checked = Boolean(s.langToggles.l5);
+          if (s.langToggles.extras) {
+            EXTRA_LANG_CODES.forEach(c => {
+              if (s.langToggles.extras[c] !== undefined && extraLangCheckboxes[c]) {
+                extraLangCheckboxes[c].checked = Boolean(s.langToggles.extras[c]);
+              }
+            });
+          }
+        }
       } catch {}
     }
 
@@ -830,10 +961,44 @@
       fontColorSelect, fontFamilySelect, fontSizeRange,
       bgColorSelect, bgOpacityRange, pageTransparentToggle,
       fifthLangSelect, autoMicToggle,
-      showMemberJoin, wsUrlInput, ttsEnabled
+      showMemberJoin, wsUrlInput, ttsEnabled, musicAutoSttToggle, nativeVoiceGender, speakMyMicToggle, speakMicNativeToggle
     ].forEach(el => {
       el.addEventListener("input", () => applyAppearance(true));
       el.addEventListener("change", () => applyAppearance(true));
+    });
+
+    [toggleLang4, toggleLang5].forEach(cb => {
+      cb.addEventListener("change", () => {
+        saveSettings();
+        if (lastMicSpokenText) updateMySubtitle(lastMicSpokenText);
+        showFeedback("Idiomas da fala atualizados");
+      });
+    });
+
+    EXTRA_LANG_CODES.forEach(code => {
+      const cb = extraLangCheckboxes[code];
+      if (!cb) return;
+      cb.addEventListener("change", () => {
+        saveSettings();
+        if (lastMicSpokenText) updateMySubtitle(lastMicSpokenText);
+        showFeedback("Idiomas extras atualizados");
+      });
+    });
+
+    btnAllLangsOn.addEventListener("click", () => {
+      [toggleLang4, toggleLang5].forEach(cb => { cb.checked = true; });
+      EXTRA_LANG_CODES.forEach(c => { if (extraLangCheckboxes[c]) extraLangCheckboxes[c].checked = true; });
+      saveSettings();
+      if (lastMicSpokenText) updateMySubtitle(lastMicSpokenText);
+      showFeedback("Todos os idiomas ligados");
+    });
+
+    btnAllLangsOff.addEventListener("click", () => {
+      [toggleLang4, toggleLang5].forEach(cb => { cb.checked = false; });
+      EXTRA_LANG_CODES.forEach(c => { if (extraLangCheckboxes[c]) extraLangCheckboxes[c].checked = false; });
+      saveSettings();
+      if (lastMicSpokenText) updateMySubtitle(lastMicSpokenText);
+      showFeedback("Todos os idiomas desligados");
     });
 
     loadSettings();
@@ -992,16 +1157,65 @@
       processMediaQueue();
     }
 
-    function speakAndWait(text) {
+    function pickVoiceForLang(langCode, genderPref = "auto") {
+      if (!voices.length) return null;
+      const norm = String(langCode || "pt-BR").toLowerCase();
+      const prefix = norm.split("-")[0];
+      const matches = voices.filter(v => {
+        const vl = (v.lang || "").toLowerCase();
+        return vl === norm || vl.startsWith(prefix);
+      });
+      if (!matches.length) return null;
+      if (genderPref === "auto") return matches[0];
+
+      const femaleHints = ["female", "woman", "maria", "luciana", "helena", "sofia", "ana", "aria", "zira", "samantha", "haruka", "kyoko", "mei", "huihui", "yaoyao", "irina", "milena", "katya", "amélie", "amelie", "hortense", "julie", "sabina", "monica", "paulina", "yuna", "sun-hi", "elsa", "cosima", "hedda", "laila", "hoda"];
+      const maleHints = ["male", "man", "daniel", "felipe", "ricardo", "david", "mark", "alex", "jorge", "pablo", "diego", "ichrio", "ichiro", "otoya", "kangkang", "yunxi", "pavel", "dmitry", "paul", "thomas", "stefan", "hans", "luca", "cosimo", "hyunsu", "naayf"];
+      const hints = genderPref === "female" ? femaleHints : maleHints;
+
+      const byGender = matches.find(v => {
+        const n = (v.name || "").toLowerCase();
+        return hints.some(h => n.includes(h));
+      });
+      return byGender || matches[0];
+    }
+
+    function langCodeToBcp47(code) {
+      const c = normalizeLangCode(code);
+      const map = {
+        "pt": "pt-BR",
+        "en": "en-US",
+        "es": "es-ES",
+        "ja": "ja-JP",
+        "fr": "fr-FR",
+        "de": "de-DE",
+        "it": "it-IT",
+        "ko": "ko-KR",
+        "ru": "ru-RU",
+        "zh-CN": "zh-CN",
+        "ar": "ar-SA"
+      };
+      return map[c] || c || "pt-BR";
+    }
+
+    function speakAndWait(text, langCode = "pt-BR") {
       return new Promise((resolve) => {
         if (!ttsEnabled.checked || !text || !("speechSynthesis" in window)) {
           setTimeout(resolve, 900); return;
         }
         try {
+          const bcp47 = langCodeToBcp47(langCode);
           const utter = new SpeechSynthesisUtterance(text);
-          utter.lang = "pt-BR"; utter.rate = 1.04;
-          const selected = voices.find(v => v.name === voiceSelect.value);
+          utter.lang = bcp47;
+          utter.rate = 1.03;
+
+          let selected = null;
+          if (bcp47.toLowerCase().startsWith("pt")) {
+            selected = voices.find(v => v.name === voiceSelect.value) || pickVoiceForLang("pt-BR", nativeVoiceGender.value);
+          } else {
+            selected = pickVoiceForLang(bcp47, nativeVoiceGender.value);
+          }
           if (selected) utter.voice = selected;
+
           let done = false;
           const finish = () => { if (done) return; done = true; resolve(); };
           utter.onend = finish; utter.onerror = finish;
@@ -1056,7 +1270,8 @@
           transEl.innerHTML = `<span class="chat-user">@${escapeHtml(user)}</span>${escapeHtml(ptRes.translated)}`;
           renderChatExtras([{ flag: "ES", text: esRes.translated }]);
           applyAppearance(false);
-          await speakAndWait(`${user} disse: ${ptRes.translated}`);
+          await speakAndWait(`${user} disse: ${ptRes.translated}`, "pt-BR");
+          await speakAndWait(comment.trim(), "en-US");
         } else {
           const enRes = await translateText(comment.trim(), "en", lang);
           chatLangBadge.textContent = `${langUpper} → PT + EN`;
@@ -1064,7 +1279,8 @@
           transEl.innerHTML = `<span class="chat-user">@${escapeHtml(user)}</span>${escapeHtml(ptRes.translated)}`;
           renderChatExtras([{ flag: "EN", text: enRes.translated }]);
           applyAppearance(false);
-          await speakAndWait(`${user} disse: ${ptRes.translated}`);
+          await speakAndWait(`${user} disse: ${ptRes.translated}`, "pt-BR");
+          await speakAndWait(comment.trim(), normLang || lang);
         }
       });
     }
@@ -1137,30 +1353,47 @@
 
       const src = sourceOverride || micLangSelect.value.split("-")[0];
       const targets = getTargetLanguagesForMic(micLangSelect.value);
-      const jobs = targets.map(t => translateText(textSpoken, t.code, src));
 
-      // 4ª linha: língua do chat
-      const hasExtra = Boolean(lastExtraChatLang) &&
-        !targets.some(t => normalizeLangCode(t.code) === normalizeLangCode(lastExtraChatLang)) &&
-        normalizeLangCode(lastExtraChatLang) !== normalizeLangCode(src);
-      if (hasExtra) jobs.push(translateText(textSpoken, lastExtraChatLang, src));
+      const row1 = tr1.closest(".tr-line");
+      const row2 = tr2.closest(".tr-line");
+      const row3 = tr3.closest(".tr-line");
+      if (row1) row1.style.display = "none";
+      if (row2) row2.style.display = "none";
+      if (row3) row3.style.display = "none";
+
+      const srcNorm = normalizeLangCode(src);
+      const shownNorms = new Set([srcNorm]);
+
+      // 4ª linha: idioma do chat
+      const hasExtra = Boolean(toggleLang4?.checked) && Boolean(lastExtraChatLang) &&
+        normalizeLangCode(lastExtraChatLang) !== srcNorm;
+      if (hasExtra) shownNorms.add(normalizeLangCode(lastExtraChatLang));
 
       // 5ª linha: comando de voz ("trocar para francês", etc.)
       const fifthCode = fifthLangSelect.value;
-      const hasFifth = Boolean(fifthCode) &&
-        !targets.some(t => normalizeLangCode(t.code) === normalizeLangCode(fifthCode)) &&
-        normalizeLangCode(fifthCode) !== normalizeLangCode(src);
+      const hasFifth = Boolean(toggleLang5?.checked) && Boolean(fifthCode) &&
+        normalizeLangCode(fifthCode) !== srcNorm &&
+        !shownNorms.has(normalizeLangCode(fifthCode));
+      if (hasFifth) shownNorms.add(normalizeLangCode(fifthCode));
+
+      // Idiomas marcados manualmente na lista "Outras línguas na fala"
+      const extraToShow = EXTRA_LANG_CODES.filter(code => {
+        return extraLangCheckboxes[code]?.checked && !shownNorms.has(normalizeLangCode(code));
+      });
+
+      const jobs = [];
+      if (hasExtra) jobs.push(translateText(textSpoken, lastExtraChatLang, src));
       if (hasFifth) jobs.push(translateText(textSpoken, fifthCode, src));
+      extraToShow.forEach(code => jobs.push(translateText(textSpoken, code, src)));
 
       const results = await Promise.all(jobs);
-      let idx = 0;
-      tr1.textContent = results[idx++]?.translated || "—";
-      tr2.textContent = results[idx++]?.translated || "—";
-      tr3.textContent = results[idx++]?.translated || "—";
+      let rIdx = 0;
 
+      let extraTranslatedText = "";
       if (hasExtra) {
+        extraTranslatedText = results[rIdx++]?.translated || "—";
         flagExtra.textContent = shortFlagLabel(lastExtraChatLang);
-        trExtra.textContent = results[idx++]?.translated || "—";
+        trExtra.textContent = extraTranslatedText;
         extraMicRow.style.display = "flex";
       } else {
         extraMicRow.style.display = "none";
@@ -1168,12 +1401,42 @@
 
       if (hasFifth) {
         flagFifth.textContent = shortFlagLabel(fifthCode);
-        trFifth.textContent = results[idx++]?.translated || "—";
+        trFifth.textContent = results[rIdx++]?.translated || "—";
         fifthMicRow.style.display = "flex";
       } else {
         fifthMicRow.style.display = "none";
       }
 
+      const micExtraGrid = document.getElementById("micExtraLangsGrid");
+      if (micExtraGrid) {
+        if (extraToShow.length) {
+          micExtraGrid.innerHTML = extraToShow.map(code => {
+            const val = results[rIdx++]?.translated || "—";
+            return `<div class="tr-line"><span class="tr-flag music-lang">${escapeHtml(shortFlagLabel(code))}</span><span>${escapeHtml(val)}</span></div>`;
+          }).join("");
+          micExtraGrid.style.display = "flex";
+        } else {
+          micExtraGrid.innerHTML = "";
+          micExtraGrid.style.display = "none";
+        }
+      }
+
+      // Lê a sua própria fala em voz alta com a voz selecionada (ex: Maria, Daniel, Google)
+      if (speakMyMicToggle?.checked && textSpoken && textSpoken.trim()) {
+        enqueueEvent(async () => {
+          await speakAndWait(textSpoken.trim(), micLangSelect.value || "pt-BR");
+        });
+      }
+
+      // Fala a tradução na língua nativa da última pessoa estrangeira do chat (ex: russo, chinês, francês)
+      if (speakMicNativeToggle?.checked && hasExtra && extraTranslatedText && extraTranslatedText !== "—") {
+        enqueueEvent(async () => {
+          await speakAndWait(extraTranslatedText, lastExtraChatLang);
+        });
+      }
+
+      const musicGrid = document.getElementById("musicAllLangsGrid");
+      if (musicGrid) { musicGrid.innerHTML = ""; musicGrid.style.display = "none"; }
       applyAppearance(false);
     }
 
@@ -1344,6 +1607,56 @@
       lyricLineStatus.textContent = `Linha: ${cur} / ${total}`;
     }
 
+    let dragSrcIdx = -1;
+
+    function moveTrack(fromIdx, toIdx) {
+      if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= playlist.length || toIdx >= playlist.length) return;
+      const [moved] = playlist.splice(fromIdx, 1);
+      playlist.splice(toIdx, 0, moved);
+
+      if (currentTrackIdx === fromIdx) {
+        currentTrackIdx = toIdx;
+      } else if (fromIdx < currentTrackIdx && toIdx >= currentTrackIdx) {
+        currentTrackIdx--;
+      } else if (fromIdx > currentTrackIdx && toIdx <= currentTrackIdx) {
+        currentTrackIdx++;
+      }
+      renderPlaylistUI();
+    }
+
+    function deleteTrack(idx) {
+      if (idx < 0 || idx >= playlist.length) return;
+      const removed = playlist[idx];
+      const wasCurrent = idx === currentTrackIdx;
+
+      try { URL.revokeObjectURL(removed.url); } catch {}
+      playlist.splice(idx, 1);
+
+      if (!playlist.length) {
+        stopMusicFallbackStt("Playlist vazia.");
+        musicAudio.pause();
+        musicAudio.removeAttribute("src");
+        currentTrackIdx = -1;
+        lyricTextArea.value = "";
+        btnPlayPauseTrack.textContent = "▶️ Tocar";
+      } else if (wasCurrent) {
+        const nextIdx = Math.min(idx, playlist.length - 1);
+        currentTrackIdx = nextIdx;
+        lastLyricKeySent = "";
+        lyricTextArea.value = playlist[nextIdx].rawLyric || "";
+        if (!musicAudio.paused) {
+          playTrack(nextIdx);
+        } else {
+          musicAudio.src = playlist[nextIdx].url;
+        }
+      } else if (idx < currentTrackIdx) {
+        currentTrackIdx--;
+      }
+
+      renderPlaylistUI();
+      showFeedback(`Removida: ${removed.name}`);
+    }
+
     function renderPlaylistUI() {
       plCountLabel.textContent = `Playlist: ${playlist.length} / ${MAX_PLAYLIST} músicas`;
       const activeTrack = currentTrackIdx >= 0 ? playlist[currentTrackIdx] : null;
@@ -1353,6 +1666,41 @@
       playlist.forEach((track, idx) => {
         const row = document.createElement("div");
         row.className = "playlist-item" + (idx === currentTrackIdx ? " active" : "");
+        row.draggable = true;
+        row.dataset.index = String(idx);
+
+        // Drag & drop events
+        row.addEventListener("dragstart", (ev) => {
+          dragSrcIdx = idx;
+          row.classList.add("dragging");
+          try { ev.dataTransfer.effectAllowed = "move"; ev.dataTransfer.setData("text/plain", String(idx)); } catch {}
+        });
+        row.addEventListener("dragend", () => {
+          row.classList.remove("dragging");
+          playlistList.querySelectorAll(".playlist-item").forEach(el => el.classList.remove("drag-over"));
+          dragSrcIdx = -1;
+        });
+        row.addEventListener("dragover", (ev) => {
+          ev.preventDefault();
+          try { ev.dataTransfer.dropEffect = "move"; } catch {}
+          row.classList.add("drag-over");
+        });
+        row.addEventListener("dragleave", () => {
+          row.classList.remove("drag-over");
+        });
+        row.addEventListener("drop", (ev) => {
+          ev.preventDefault();
+          row.classList.remove("drag-over");
+          const from = dragSrcIdx >= 0 ? dragSrcIdx : Number(ev.dataTransfer?.getData("text/plain"));
+          if (!Number.isNaN(from) && from !== idx) {
+            moveTrack(from, idx);
+          }
+        });
+
+        const handle = document.createElement("span");
+        handle.className = "drag-handle";
+        handle.textContent = "☰";
+        handle.title = "Arraste para reordenar (ou use ↑ / ↓ no teclado)";
 
         const main = document.createElement("div");
         main.className = "playlist-item-main";
@@ -1369,6 +1717,7 @@
 
         const actions = document.createElement("div");
         actions.className = "playlist-item-actions";
+
         const attachBtn = document.createElement("button");
         attachBtn.type = "button";
         attachBtn.className = "mini-btn";
@@ -1379,8 +1728,21 @@
           selectTrackForEditing(idx, false);
           lyricFileInput.click();
         });
-        actions.appendChild(attachBtn);
 
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "mini-btn danger-btn";
+        delBtn.textContent = "🗑️";
+        delBtn.title = "Apagar somente esta música";
+        delBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          deleteTrack(idx);
+        });
+
+        actions.appendChild(attachBtn);
+        actions.appendChild(delBtn);
+
+        row.appendChild(handle);
         row.appendChild(main);
         row.appendChild(actions);
         row.addEventListener("click", () => playTrack(idx));
@@ -1398,6 +1760,98 @@
       if (shouldPlay) playTrack(idx);
     }
 
+    function getAllPanelAvailableLanguages() {
+      const list = [
+        { code: "pt", label: "PT" },
+        { code: "en", label: "EN" },
+        { code: "es", label: "ES" },
+        { code: "ja", label: "JP" }
+      ];
+      const pushLang = (code, label) => {
+        if (!code) return;
+        const norm = normalizeLangCode(code);
+        if (list.some(item => normalizeLangCode(item.code) === norm)) return;
+        list.push({ code, label: label || shortFlagLabel(code) });
+      };
+      Array.from(fifthLangSelect.options || []).forEach(opt => {
+        if (opt.value) pushLang(opt.value, shortFlagLabel(opt.value));
+      });
+      if (lastExtraChatLang) pushLang(lastExtraChatLang, shortFlagLabel(lastExtraChatLang));
+      return list;
+    }
+
+    function buildAllPanelTargets(srcLang) {
+      const srcNorm = normalizeLangCode(srcLang || "pt");
+      const allPanelLangs = getAllPanelAvailableLanguages();
+      const baseTargets = getTargetLanguagesForMic(micLangSelect.value);
+      const targets = [];
+
+      const pushUnique = (code, label) => {
+        if (!code) return;
+        const norm = normalizeLangCode(code);
+        if (norm === srcNorm) return;
+        if (targets.some(t => normalizeLangCode(t.code) === norm)) return;
+        targets.push({ code, label: label || shortFlagLabel(code) });
+      };
+
+      baseTargets.forEach(t => pushUnique(t.code, t.label));
+      if (lastExtraChatLang) pushUnique(lastExtraChatLang, shortFlagLabel(lastExtraChatLang));
+      if (fifthLangSelect.value) pushUnique(fifthLangSelect.value, shortFlagLabel(fifthLangSelect.value));
+      allPanelLangs.forEach(item => pushUnique(item.code, item.label));
+      return targets;
+    }
+
+    async function renderMusicTranslationsToPanel(headerText, textToTranslate, srcLang = "pt") {
+      const clean = String(textToTranslate || "").trim();
+      if (!clean) return;
+      const targets = buildAllPanelTargets(srcLang);
+      const results = await Promise.all(targets.map(t => translateText(clean, t.code, srcLang)));
+
+      document.getElementById("micPt").textContent = headerText;
+
+      const t0 = targets[0] || { label: "EN" };
+      const t1 = targets[1] || { label: "ES" };
+      const t2 = targets[2] || { label: "JP" };
+      flag1.textContent = t0.label; tr1.textContent = results[0]?.translated || "—";
+      flag2.textContent = t1.label; tr2.textContent = results[1]?.translated || "—";
+      flag3.textContent = t2.label; tr3.textContent = results[2]?.translated || "—";
+
+      const tExtra = targets[3];
+      if (tExtra) {
+        flagExtra.textContent = tExtra.label;
+        trExtra.textContent = results[3]?.translated || "—";
+        extraMicRow.style.display = "flex";
+      } else {
+        extraMicRow.style.display = "none";
+      }
+
+      const tFifth = targets[4];
+      if (tFifth) {
+        flagFifth.textContent = tFifth.label;
+        trFifth.textContent = results[4]?.translated || "—";
+        fifthMicRow.style.display = "flex";
+      } else {
+        fifthMicRow.style.display = "none";
+      }
+
+      const musicGrid = document.getElementById("musicAllLangsGrid");
+      const extraLangs = targets.slice(5);
+      if (musicGrid) {
+        if (extraLangs.length) {
+          musicGrid.innerHTML = extraLangs.map((t, i) => {
+            const val = results[5 + i]?.translated || "—";
+            return `<div class="tr-line"><span class="tr-flag music-lang">${escapeHtml(t.label)}</span><span>${escapeHtml(val)}</span></div>`;
+          }).join("");
+          musicGrid.style.display = "flex";
+        } else {
+          musicGrid.innerHTML = "";
+          musicGrid.style.display = "none";
+        }
+      }
+
+      applyAppearance(false);
+    }
+
     async function publishTrackLyricLine(trackIdx, lineIdx, force = false) {
       const track = playlist[trackIdx];
       if (!track || !track.lyrics || !track.lyrics.length) return;
@@ -1409,17 +1863,8 @@
       if (Date.now() - lastUserSpeechAt < 4000) return;
       lastLyricKeySent = key;
 
-      const [enRes, esRes, jaRes] = await Promise.all([
-        translateText(item.text, "en", "pt"),
-        translateText(item.text, "es", "pt"),
-        translateText(item.text, "ja", "pt")
-      ]);
-      document.getElementById("micPt").textContent = `🎵 [M${trackIdx + 1}] ${item.text}`;
-      flag1.textContent = "EN"; tr1.textContent = enRes.translated;
-      flag2.textContent = "ES"; tr2.textContent = esRes.translated;
-      flag3.textContent = "JP"; tr3.textContent = jaRes.translated;
+      await renderMusicTranslationsToPanel(`🎵 [M${trackIdx + 1}] ${item.text}`, item.text, "pt");
       updateLyricStatusUI();
-      applyAppearance(false);
     }
 
     function playTrack(idx) {
@@ -1440,8 +1885,9 @@
       if (track.lyrics && track.lyrics.length) {
         publishTrackLyricLine(currentTrackIdx, 0, true);
       } else {
-        document.getElementById("micPt").textContent = `🎵 [M${currentTrackIdx + 1}] ${track.name} (sem legenda vinculada)`;
+        document.getElementById("micPt").textContent = `🎵 [M${currentTrackIdx + 1}] ${track.name} (auto-transcrição ativa...)`;
         tr1.textContent = "—"; tr2.textContent = "—"; tr3.textContent = "—";
+        startMusicFallbackStt();
       }
       renderPlaylistUI();
     }
@@ -1472,7 +1918,6 @@
       musicFilesInput.value = "";
     });
 
-    // Vincula legendas em lote pelo nome do arquivo (ex: "musica 1.mp3" ↔ "musica 1.srt")
     lyricBatchInput.addEventListener("change", async (e) => {
       const files = Array.from(e.target.files || []);
       if (!files.length || !playlist.length) {
@@ -1499,7 +1944,6 @@
       lyricBatchInput.value = "";
     });
 
-    // Vincula legenda exclusivamente à música atual (nunca vaza para outras)
     lyricFileInput.addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -1572,7 +2016,6 @@
       if (playlist.length > 0) playTrack(currentTrackIdx + 1);
     });
 
-    // Sincronização por tempo do .srt apenas da música ativa
     musicAudio.addEventListener("timeupdate", () => {
       if (currentTrackIdx < 0 || !playlist[currentTrackIdx]) return;
       const track = playlist[currentTrackIdx];
@@ -1588,7 +2031,6 @@
       if (origIdx >= 0) publishTrackLyricLine(currentTrackIdx, origIdx, false);
     });
 
-    // Auto-legenda sequencial (nunca aleatória) da música ativa
     btnAutoLyricCycle.addEventListener("click", () => {
       autoLyricEnabled = !autoLyricEnabled;
       btnAutoLyricCycle.textContent = autoLyricEnabled ? "🔄 Auto-Legenda: ON" : "🔄 Auto-Legenda: OFF";
@@ -1621,131 +2063,135 @@
     });
 
     renderPlaylistUI();
+
+    // Alternador explícito entre Microfone e Transcrição da Música (sem conflito de sessão)
+    const btnToggleInputMode = document.getElementById("btnToggleInputMode");
+    const musicSttStatus = document.getElementById("musicSttStatus");
+    let inputMode = "mic"; // "mic" | "music"
+    let musicSttRec = null;
+    let musicSttRunning = false;
+
+    function setMusicSttStatus(msg, color = "#fbbf24") {
+      if (!musicSttStatus) return;
+      musicSttStatus.textContent = msg;
+      musicSttStatus.style.color = color;
     }
 
-    musicFilesInput.addEventListener("change", (e) => {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-      const available = MAX_PLAYLIST - playlist.length;
-      if (available <= 0) {
-        showFeedback("Limite de 50 músicas atingido!", true);
+    function updateInputModeButton() {
+      if (!btnToggleInputMode) return;
+      if (inputMode === "music") {
+        btnToggleInputMode.textContent = "🎵 Modo: Transcrição";
+        btnToggleInputMode.classList.remove("secondary");
+        btnToggleInputMode.style.background = "#7c3aed";
+      } else {
+        btnToggleInputMode.textContent = "🎙️ Modo: Microfone";
+        btnToggleInputMode.classList.remove("secondary");
+        btnToggleInputMode.style.background = "#2563eb";
+      }
+    }
+
+    function stopMusicFallbackStt(reason = "") {
+      musicSttRunning = false;
+      try { musicSttRec?.abort(); } catch {}
+      if (reason) setMusicSttStatus(reason, "#94a3b8");
+    }
+
+    function startMusicFallbackStt() {
+      if (!SpeechRecognition) {
+        setMusicSttStatus("Transcrição indisponível neste navegador.", "#f87171");
         return;
       }
-      const toAdd = files.slice(0, available);
-      toAdd.forEach(file => {
-        playlist.push({
-          name: file.name,
-          url: URL.createObjectURL(file),
-          lyrics: []
-        });
-      });
-      if (files.length > available) {
-        showFeedback(`Adicionadas ${toAdd.length} (limite 50).`, true);
-      } else {
-        showFeedback(`${toAdd.length} música(s) na playlist!`);
+      if (inputMode !== "music") {
+        setMusicSttStatus("Bloqueado: mude para 'Modo: Transcrição' para ouvir a música.", "#fbbf24");
+        return;
       }
-      if (currentTrackIdx === -1) playTrack(0);
-      else renderPlaylistUI();
-      musicFilesInput.value = "";
-    });
-
-    lyricFileInput.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const content = String(reader.result || "");
-        lyricTextArea.value = content;
-        const parsed = parseLyricsContent(content);
-        if (currentTrackIdx >= 0 && playlist[currentTrackIdx]) {
-          playlist[currentTrackIdx].lyrics = parsed;
-        }
-        if (parsed.length) publishMusicLyric(parsed[0].text);
-        showFeedback(`Legenda carregada (${parsed.length} linhas)`);
-      };
-      reader.readAsText(file, "utf-8");
-      lyricFileInput.value = "";
-    });
-
-    btnApplyLyric.addEventListener("click", () => {
-      const parsed = parseLyricsContent(lyricTextArea.value);
-      if (!parsed.length) return;
-      if (currentTrackIdx >= 0 && playlist[currentTrackIdx]) {
-        playlist[currentTrackIdx].lyrics = parsed;
+      if (micActive || micStarting) {
+        resetMicUi("Pausado (modo transcrição)");
       }
-      lastLyricLineSent = "";
-      publishMusicLyric(parsed[0].text);
-      showFeedback("Linha traduzida!");
-    });
-
-    btnPlayPauseTrack.addEventListener("click", () => {
-      if (!playlist.length) return;
-      if (currentTrackIdx === -1) { playTrack(0); return; }
+      if (currentTrackIdx < 0 || !playlist[currentTrackIdx]) {
+        setMusicSttStatus("Adicione e toque uma música sem SRT/TXT.", "#fbbf24");
+        return;
+      }
+      if (playlist[currentTrackIdx].lyrics?.length) {
+        setMusicSttStatus("Música já possui SRT/TXT vinculado.", "#4ade80");
+        return;
+      }
       if (musicAudio.paused) {
-        musicAudio.play().catch(() => {});
-        btnPlayPauseTrack.textContent = "⏸️ Pausar";
+        setMusicSttStatus("Dê play na música para iniciar a transcrição.", "#fbbf24");
+        return;
+      }
+
+      if (!musicSttRec) {
+        musicSttRec = new SpeechRecognition();
+        musicSttRec.continuous = true;
+        musicSttRec.interimResults = true;
+        musicSttRec.onstart = () => {
+          musicSttRunning = true;
+          setMusicSttStatus(`Ouvindo música (${musicSttRec.lang})...`, "#4ade80");
+        };
+        musicSttRec.onresult = async (event) => {
+          if (inputMode !== "music") return;
+          if (currentTrackIdx < 0 || playlist[currentTrackIdx]?.lyrics?.length) return;
+          const last = event.results[event.results.length - 1];
+          const transcript = last?.[0]?.transcript?.trim();
+          if (!transcript) return;
+          setMusicSttStatus("Captando letra...", "#4ade80");
+          await renderMusicTranslationsToPanel(
+            `🎵 [AUTO M${currentTrackIdx + 1}] ${transcript}`,
+            transcript,
+            "pt"
+          );
+        };
+        musicSttRec.onerror = (e) => {
+          musicSttRunning = false;
+          setMusicSttStatus(`Erro STT: ${e.error || "desconhecido"}`, "#f87171");
+        };
+        musicSttRec.onend = () => {
+          musicSttRunning = false;
+          if (inputMode === "music" && !musicAudio.paused && currentTrackIdx >= 0 && !playlist[currentTrackIdx]?.lyrics?.length) {
+            setTimeout(() => startMusicFallbackStt(), 900);
+          }
+        };
+      }
+
+      musicSttRec.lang = micLangSelect.value || "pt-BR";
+      if (musicSttRunning) return;
+      musicSttRunning = true;
+      try {
+        musicSttRec.start();
+      } catch (err) {
+        musicSttRunning = false;
+        setMusicSttStatus("Não iniciou STT. Clique novamente em Modo: Transcrição.", "#f87171");
+      }
+    }
+
+    function switchInputMode(nextMode) {
+      inputMode = nextMode === "music" ? "music" : "mic";
+      updateInputModeButton();
+      if (inputMode === "music") {
+        resetMicUi("Pausado (modo transcrição)");
+        setMusicSttStatus("Modo transcrição ativo.", "#7dd3fc");
+        startMusicFallbackStt();
       } else {
-        musicAudio.pause();
-        btnPlayPauseTrack.textContent = "▶️ Tocar";
+        stopMusicFallbackStt("Transcrição pausada (modo microfone).");
+        startMicOnce();
       }
+    }
+
+    if (btnToggleInputMode) {
+      btnToggleInputMode.addEventListener("click", () => {
+        switchInputMode(inputMode === "mic" ? "music" : "mic");
+      });
+    }
+    updateInputModeButton();
+
+    musicAudio.addEventListener("pause", () => stopMusicFallbackStt("Música pausada."));
+    musicAudio.addEventListener("ended", () => stopMusicFallbackStt("Música encerrada."));
+    musicAutoSttToggle.addEventListener("change", () => {
+      if (musicAutoSttToggle.checked && inputMode === "music") startMusicFallbackStt();
+      else if (!musicAutoSttToggle.checked) stopMusicFallbackStt("Auto-transcrição desativada.");
+      saveSettings();
     });
-
-    btnPrevTrack.addEventListener("click", () => playTrack(currentTrackIdx - 1));
-    btnNextTrack.addEventListener("click", () => playTrack(currentTrackIdx + 1));
-
-    musicAudio.addEventListener("ended", () => {
-      if (playlist.length > 0) playTrack(currentTrackIdx + 1);
-    });
-
-    // Sincronização por tempo do .srt quando a música toca
-    musicAudio.addEventListener("timeupdate", () => {
-      if (currentTrackIdx < 0 || !playlist[currentTrackIdx]) return;
-      const lyrics = playlist[currentTrackIdx].lyrics || [];
-      const timed = lyrics.filter(x => typeof x.timeSec === "number");
-      if (!timed.length) return;
-      const t = musicAudio.currentTime;
-      let active = timed[0];
-      for (const item of timed) {
-        if (t >= item.timeSec) active = item;
-        else break;
-      }
-      if (active) publishMusicLyric(active.text);
-    });
-
-    // Avanço automático de linhas de .txt sem tempo
-    btnAutoLyricCycle.addEventListener("click", () => {
-      autoLyricEnabled = !autoLyricEnabled;
-      btnAutoLyricCycle.textContent = autoLyricEnabled ? "🔄 Auto-Legenda: ON" : "🔄 Auto-Legenda: OFF";
-      clearInterval(autoLyricTimer);
-      if (!autoLyricEnabled) return;
-
-      let lineIdx = 0;
-      autoLyricTimer = setInterval(() => {
-        const parsed = parseLyricsContent(lyricTextArea.value);
-        if (!parsed.length) return;
-        const item = parsed[lineIdx % parsed.length];
-        lineIdx++;
-        lastLyricLineSent = "";
-        publishMusicLyric(item.text);
-      }, 5000);
-    });
-
-    btnClearPlaylist.addEventListener("click", () => {
-      clearInterval(autoLyricTimer);
-      autoLyricEnabled = false;
-      btnAutoLyricCycle.textContent = "🔄 Auto-Legenda: OFF";
-      musicAudio.pause();
-      musicAudio.removeAttribute("src");
-      playlist.forEach(p => { try { URL.revokeObjectURL(p.url); } catch {} });
-      playlist = [];
-      currentTrackIdx = -1;
-      lastLyricLineSent = "";
-      btnPlayPauseTrack.textContent = "▶️ Tocar";
-      renderPlaylistUI();
-      showFeedback("Playlist limpa");
-    });
-
-    renderPlaylistUI();
 
     const sampleChats = [
       { user: "Mei_CN", msg: "你好！你的直播非常有趣！", avatar: "" },
