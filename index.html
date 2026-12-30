@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Legenda Bilíngue v20 - TikFinity Live</title>
+  <title>Legenda Bilíngue v21 - TikFinity Live</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -391,11 +391,10 @@
         <span id="plCountLabel">Playlist: 0 / 50 músicas</span>
         <span id="plNowPlaying">Nenhuma</span>
       </div>
-      <label>Auto-transcrição sem SRT/TXT (com erros):
-        <input type="checkbox" id="musicAutoSttToggle" checked />
+      <label>Pasta de Playlist (músicas + legendas):
+        <input type="file" id="musicFolderInput" webkitdirectory directory multiple />
       </label>
-      <div id="musicSttStatus" style="font-size:10px;color:#fbbf24;min-height:14px;">Transcrição: aguardando modo música</div>
-      <label>Músicas (até 50):
+      <label>Músicas avulsas (até 50):
         <input type="file" id="musicFilesInput" accept="audio/*,.mp3,.wav,.ogg,.m4a" multiple />
       </label>
       <label>Legendas (.srt/.txt em lote):
@@ -419,7 +418,6 @@
         <button class="btn secondary" id="btnApplyLyric" type="button">Salvar &amp; Traduzir</button>
       </div>
       <div class="btn-row">
-        <button class="btn" id="btnToggleInputMode" type="button">🎙️ Modo: Microfone</button>
         <button class="btn secondary" id="btnAutoLyricCycle" type="button">🔄 Auto-Legenda: OFF</button>
         <button class="btn secondary" id="btnClearPlaylist" type="button">Limpar</button>
       </div>
@@ -559,7 +557,7 @@
 
   <script>
     const GREETINGS_DB = ["Olá, {user}! Seja muito bem-vindo(a) à live!", "E aí, {user}! Que bom ter você aqui com a gente!", "Bem-vindo(a), {user}! Chega mais e aproveita a transmissão!", "Oi, {user}! Estava faltando você na nossa live!", "Salve, {user}! Puxa uma cadeira e fica à vontade!", "Que alegria ver você aqui, {user}!", "Fala, {user}! Tudo bem por aí? Bem-vindo(a)!", "Atenção, pessoal: {user} acabou de chegar!", "Seja super bem-vindo(a), {user}! Como está seu dia?", "Olha só quem chegou: {user}! Bem-vindo(a) à live!", "Oi, {user}! Muito obrigado(a) por aparecer por aqui!", "Salve salve, {user}! Energia boa com você na live!", "Bem-vindo(a) de volta ou primeira vez, {user}! Fica com a gente!", "Hey, {user}! Que bom que você veio prestigiar a live!", "Chegou o reforço! Bem-vindo(a), {user}!", "Oi, {user}! Sinta-se em casa aqui no chat!", "E aí, {user}! Preparado(a) para uma live incrível?", "Que presença ilustre! Bem-vindo(a), {user}!", "Olá, {user}! Manda um oi no chat pra gente te ver!", "Bem-vindo(a), {user}! Se quiser, diz de onde você está falando!", "Fala comigo, {user}! Seja muito bem-vindo(a)!", "A festa ficou melhor agora que {user} chegou!", "Oi, {user}! Valeu demais por colar na transmissão!", "Salve, {user}! Hoje a live está especial com você aqui!", "Que show ter você por aqui, {user}!", "Olá, {user}! Aproveita, curte e participa do chat!", "Bem-vindo(a), {user}! Espero que você se divirta muito hoje!", "Opa, {user}! Chegou na hora certa!", "Oi, {user}! Que bom ver seu nome aparecendo na tela!", "Seja bem-vindo(a), {user}! Qual a boa de hoje?", "E aí, {user}! Tamo junto na live!", "Olá, {user}! Sua companhia faz toda a diferença!", "Salve, {user}! Fica à vontade pra mandar sua mensagem!", "Bem-vindo(a), {user}! Que seu dia esteja sendo ótimo!", "Olha quem tá na área: {user}!", "Oi, {user}! Chegou trazendo boas vibrações!", "Que honra receber você aqui, {user}!", "Fala, {user}! Manda aquele salve no chat!", "Bem-vindo(a), {user}! A live é sua também!", "Olá, {user}! Espero que goste do conteúdo de hoje!", "Opa! Seja muito bem-vindo(a), {user}!", "Oi, {user}! Muito feliz de você ter entrado!", "Salve, {user}! Pronto(a) pra dar boas risadas hoje?", "Bem-vindo(a), {user}! Senta no sofá virtual e relaxa!", "Chegou bem na hora, {user}! Fica com a gente!", "Olá, {user}! Obrigado(a) por passar aqui na live!", "E aí, {user}! Que bom te encontrar por aqui!", "Bem-vindo(a), {user}! Se gostar, já deixa o seu apoio!", "Fala, {user}! Boa live pra você!", "Oi, {user}! Que legal você ter aparecido!", "Seja bem-vindo(a), {user}! O chat tá liberado!", "Salve, {user}! Como estão as coisas por aí?", "Olha só, {user} entrou na transmissão! Seja bem-vindo(a)!", "Olá, {user}! Fico muito feliz com a sua visita!", "Bem-vindo(a), {user}! Hoje tá animado aqui!", "Opa, {user}! Seja super bem-vindo(a) ao nosso cantinho!", "Oi, {user}! Pode chegar chegando!", "Fala, {user}! Valeu por entrar na live!", "Que maravilha ter você aqui, {user}!", "Olá, {user}! Conta pra gente como foi seu dia!", "Bem-vindo(a), {user}! Curte a live sem pressa!", "Salve, {user}! Vamos animar esse chat!", "E aí, {user}! Que visita boa!", "Oi, {user}! Seu apoio deixa a live mais feliz!", "Seja muito bem-vindo(a), {user}! Aproveita cada minuto!", "Opa! {user} acabou de entrar! Salve!", "Olá, {user}! Pode mandar perguntas ou mensagens no chat!", "Bem-vindo(a), {user}! Estamos muito felizes com sua presença!", "Fala, {user}! Que legal ter você na audiência!", "Oi, {user}! Tudo tranquilo por aí? Bem-vindo(a)!", "Salve, {user}! Já pegou sua água ou café pra acompanhar a live?", "Bem-vindo(a), {user}! A energia aqui acabou de subir!", "Olha quem chegou pra somar: {user}!", "Olá, {user}! Sinta-se totalmente à vontade!", "Oi, {user}! Que bom que o algoritmo te trouxe aqui!", "Seja bem-vindo(a), {user}! Espero te ver mais vezes!", "E aí, {user}! Bora interagir no chat!", "Fala, {user}! Chega mais!", "Salve, {user}! Obrigado(a) por prestigiar!", "Bem-vindo(a), {user}! Aqui é só conversa boa!", "Oi, {user}! Fico feliz demais com sua chegada!", "Olá, {user}! Seja muito bem-vindo(a) ao canal!", "Opa, {user}! Que surpresa boa!", "Bem-vindo(a), {user}! Fica mais um pouquinho com a gente!", "Salve, {user}! Manda um emoji favorito no chat!", "Oi, {user}! A live ficou mais completa agora!", "Seja bem-vindo(a), {user}! Tudo de bom pra você!", "Fala, {user}! Se acomoda aí e aproveita!", "Olá, {user}! Vamos juntos fazer uma ótima live!", "E aí, {user}! Feliz em te receber!", "Bem-vindo(a), {user}! Aproveite a conversa!", "Oi, {user}! Obrigado por dedicar um tempinho à live!", "Salve, {user}! Você é muito bem-vindo(a) aqui!", "Olha só, {user} chegou! Manda um salve, galera!", "Olá, {user}! Que a live deixe seu dia mais leve!", "Bem-vindo(a), {user}! Sempre bom ter gente boa aqui!", "Fala, {user}! Já chegou chegando!", "Oi, {user}! Bem-vindo(a) à transmissão ao vivo!", "Salve, {user}! Aproveita muito!", "Seja muito bem-vindo(a), {user}! É ótimo ter você aqui!"];
-    const STORAGE_KEY = "lumia_legenda_traducao_v20";
+    const STORAGE_KEY = "lumia_legenda_traducao_v21";
 
     let lastGreetingIdx = -1;
     function nextGreeting(user) {
@@ -592,7 +590,6 @@
     const showMemberJoin = document.getElementById("showMemberJoin");
     const wsUrlInput = document.getElementById("wsUrl");
     const ttsEnabled = document.getElementById("ttsEnabled");
-    const musicAutoSttToggle = document.getElementById("musicAutoSttToggle");
     const toggleLang4 = document.getElementById("toggleLang4");
     const nativeVoiceGender = document.getElementById("nativeVoiceGender");
     const speakMyMicToggle = document.getElementById("speakMyMicToggle");
@@ -822,7 +819,6 @@
           showMember: Boolean(showMemberJoin.checked),
           wsUrl: wsUrlInput.value,
           tts: Boolean(ttsEnabled.checked),
-          musicAutoStt: Boolean(musicAutoSttToggle.checked),
           nativeVoiceGender: nativeVoiceGender.value || "auto",
           speakMyMic: Boolean(speakMyMicToggle.checked),
           myVoice: myVoiceSelect.value || "",
@@ -926,7 +922,6 @@
         if (s.showMember !== undefined) showMemberJoin.checked = Boolean(s.showMember);
         if (s.wsUrl) wsUrlInput.value = s.wsUrl;
         if (s.tts !== undefined) ttsEnabled.checked = Boolean(s.tts);
-        if (s.musicAutoStt !== undefined) musicAutoSttToggle.checked = Boolean(s.musicAutoStt);
         if (s.nativeVoiceGender) nativeVoiceGender.value = s.nativeVoiceGender;
         if (s.speakMyMic !== undefined) speakMyMicToggle.checked = Boolean(s.speakMyMic);
         if (s.myVoice) myVoiceSelect.value = s.myVoice;
@@ -965,7 +960,7 @@
       fontColorSelect, fontFamilySelect, fontSizeRange,
       bgColorSelect, bgOpacityRange, pageTransparentToggle,
       fifthLangSelect, autoMicToggle,
-      showMemberJoin, wsUrlInput, ttsEnabled, musicAutoSttToggle, nativeVoiceGender, speakMyMicToggle, myVoiceSelect, speakMicNativeToggle
+      showMemberJoin, wsUrlInput, ttsEnabled, nativeVoiceGender, speakMyMicToggle, myVoiceSelect, speakMicNativeToggle
     ].forEach(el => {
       el.addEventListener("input", () => applyAppearance(true));
       el.addEventListener("change", () => applyAppearance(true));
@@ -1285,7 +1280,7 @@
           const finish = () => {
             if (done) return;
             done = true;
-            if (wasMicListening && inputMode === "mic") {
+            if (wasMicListening) {
               setTimeout(() => {
                 if (micActive && !micStarting) {
                   micStarting = true;
@@ -1729,7 +1724,6 @@
       playlist.splice(idx, 1);
 
       if (!playlist.length) {
-        stopMusicFallbackStt("Playlist vazia.");
         musicAudio.pause();
         musicAudio.removeAttribute("src");
         currentTrackIdx = -1;
@@ -1981,9 +1975,8 @@
       if (track.lyrics && track.lyrics.length) {
         publishTrackLyricLine(currentTrackIdx, 0, true);
       } else {
-        document.getElementById("micPt").textContent = `🎵 [M${currentTrackIdx + 1}] ${track.name} (auto-transcrição ativa...)`;
+        document.getElementById("micPt").textContent = `🎵 [M${currentTrackIdx + 1}] ${track.name} (sem legenda .srt/.txt)`;
         tr1.textContent = "—"; tr2.textContent = "—"; tr3.textContent = "—";
-        startMusicFallbackStt();
       }
       renderPlaylistUI();
     }
@@ -2160,134 +2153,73 @@
 
     renderPlaylistUI();
 
-    // Alternador explícito entre Microfone e Transcrição da Música (sem conflito de sessão)
-    const btnToggleInputMode = document.getElementById("btnToggleInputMode");
-    const musicSttStatus = document.getElementById("musicSttStatus");
-    let inputMode = "mic"; // "mic" | "music"
-    let musicSttRec = null;
-    let musicSttRunning = false;
+    // Carregar pasta inteira de playlist (músicas + legendas .srt/.txt vinculadas automaticamente pelo nome)
+    const musicFolderInput = document.getElementById("musicFolderInput");
+    if (musicFolderInput) {
+      musicFolderInput.addEventListener("change", async (e) => {
+        const allFiles = Array.from(e.target.files || []);
+        if (!allFiles.length) return;
 
-    function setMusicSttStatus(msg, color = "#fbbf24") {
-      if (!musicSttStatus) return;
-      musicSttStatus.textContent = msg;
-      musicSttStatus.style.color = color;
-    }
+        const audioExts = /\.(mp3|wav|ogg|m4a|flac|aac|webm)$/i;
+        const lyricExts = /\.(srt|txt)$/i;
 
-    function updateInputModeButton() {
-      if (!btnToggleInputMode) return;
-      if (inputMode === "music") {
-        btnToggleInputMode.textContent = "🎵 Modo: Transcrição";
-        btnToggleInputMode.classList.remove("secondary");
-        btnToggleInputMode.style.background = "#7c3aed";
-      } else {
-        btnToggleInputMode.textContent = "🎙️ Modo: Microfone";
-        btnToggleInputMode.classList.remove("secondary");
-        btnToggleInputMode.style.background = "#2563eb";
-      }
-    }
+        const audioFiles = allFiles.filter(f => (f.type && f.type.startsWith("audio/")) || audioExts.test(f.name));
+        const lyricFiles = allFiles.filter(f => lyricExts.test(f.name));
 
-    function stopMusicFallbackStt(reason = "") {
-      musicSttRunning = false;
-      try { musicSttRec?.abort(); } catch {}
-      if (reason) setMusicSttStatus(reason, "#94a3b8");
-    }
+        if (!audioFiles.length) {
+          showFeedback("Nenhum arquivo de áudio encontrado na pasta.", true);
+          musicFolderInput.value = "";
+          return;
+        }
 
-    function startMusicFallbackStt() {
-      if (!SpeechRecognition) {
-        setMusicSttStatus("Transcrição indisponível neste navegador.", "#f87171");
-        return;
-      }
-      if (inputMode !== "music") {
-        setMusicSttStatus("Bloqueado: mude para 'Modo: Transcrição' para ouvir a música.", "#fbbf24");
-        return;
-      }
-      if (micActive || micStarting) {
-        resetMicUi("Pausado (modo transcrição)");
-      }
-      if (currentTrackIdx < 0 || !playlist[currentTrackIdx]) {
-        setMusicSttStatus("Adicione e toque uma música sem SRT/TXT.", "#fbbf24");
-        return;
-      }
-      if (playlist[currentTrackIdx].lyrics?.length) {
-        setMusicSttStatus("Música já possui SRT/TXT vinculado.", "#4ade80");
-        return;
-      }
-      if (musicAudio.paused) {
-        setMusicSttStatus("Dê play na música para iniciar a transcrição.", "#fbbf24");
-        return;
-      }
+        const available = MAX_PLAYLIST - playlist.length;
+        if (available <= 0) {
+          showFeedback("Limite de 50 músicas atingido!", true);
+          musicFolderInput.value = "";
+          return;
+        }
 
-      if (!musicSttRec) {
-        musicSttRec = new SpeechRecognition();
-        musicSttRec.continuous = true;
-        musicSttRec.interimResults = true;
-        musicSttRec.onstart = () => {
-          musicSttRunning = true;
-          setMusicSttStatus(`Ouvindo música (${musicSttRec.lang})...`, "#4ade80");
-        };
-        musicSttRec.onresult = async (event) => {
-          if (inputMode !== "music") return;
-          if (currentTrackIdx < 0 || playlist[currentTrackIdx]?.lyrics?.length) return;
-          const last = event.results[event.results.length - 1];
-          const transcript = last?.[0]?.transcript?.trim();
-          if (!transcript) return;
-          setMusicSttStatus("Captando letra...", "#4ade80");
-          await renderMusicTranslationsToPanel(
-            `🎵 [AUTO M${currentTrackIdx + 1}] ${transcript}`,
-            transcript,
-            "pt"
-          );
-        };
-        musicSttRec.onerror = (e) => {
-          musicSttRunning = false;
-          setMusicSttStatus(`Erro STT: ${e.error || "desconhecido"}`, "#f87171");
-        };
-        musicSttRec.onend = () => {
-          musicSttRunning = false;
-          if (inputMode === "music" && !musicAudio.paused && currentTrackIdx >= 0 && !playlist[currentTrackIdx]?.lyrics?.length) {
-            setTimeout(() => startMusicFallbackStt(), 900);
+        // Ordenar por nome de arquivo para manter a ordem natural da pasta
+        audioFiles.sort((a, b) => a.name.localeCompare(b.name, "pt-BR", { numeric: true }));
+        const toAdd = audioFiles.slice(0, available);
+
+        // Indexar legendas da pasta pelo nome base
+        const lyricMap = new Map();
+        for (const lf of lyricFiles) {
+          const base = stripExtension(lf.name);
+          try {
+            const content = await lf.text();
+            lyricMap.set(base, { name: lf.name, content, parsed: parseLyricsContent(content) });
+          } catch {}
+        }
+
+        let matchedLyrics = 0;
+        toAdd.forEach(file => {
+          const base = stripExtension(file.name);
+          let lyricMatch = lyricMap.get(base);
+          if (!lyricMatch) {
+            for (const [lb, lObj] of lyricMap.entries()) {
+              if (base.includes(lb) || lb.includes(base)) { lyricMatch = lObj; break; }
+            }
           }
-        };
-      }
+          if (lyricMatch) matchedLyrics++;
+          playlist.push({
+            name: file.name,
+            baseName: base,
+            url: URL.createObjectURL(file),
+            lyricName: lyricMatch ? lyricMatch.name : "",
+            rawLyric: lyricMatch ? lyricMatch.content : "",
+            lyrics: lyricMatch ? lyricMatch.parsed : [],
+            lineIdx: 0
+          });
+        });
 
-      musicSttRec.lang = micLangSelect.value || "pt-BR";
-      if (musicSttRunning) return;
-      musicSttRunning = true;
-      try {
-        musicSttRec.start();
-      } catch (err) {
-        musicSttRunning = false;
-        setMusicSttStatus("Não iniciou STT. Clique novamente em Modo: Transcrição.", "#f87171");
-      }
-    }
-
-    function switchInputMode(nextMode) {
-      inputMode = nextMode === "music" ? "music" : "mic";
-      updateInputModeButton();
-      if (inputMode === "music") {
-        resetMicUi("Pausado (modo transcrição)");
-        setMusicSttStatus("Modo transcrição ativo.", "#7dd3fc");
-        startMusicFallbackStt();
-      } else {
-        stopMusicFallbackStt("Transcrição pausada (modo microfone).");
-        startMicOnce();
-      }
-    }
-
-    if (btnToggleInputMode) {
-      btnToggleInputMode.addEventListener("click", () => {
-        switchInputMode(inputMode === "mic" ? "music" : "mic");
+        if (currentTrackIdx === -1) playTrack(0);
+        else renderPlaylistUI();
+        showFeedback(`Pasta carregada: ${toAdd.length} música(s), ${matchedLyrics} legenda(s) vinculada(s).`);
+        musicFolderInput.value = "";
       });
     }
-    updateInputModeButton();
-
-    musicAudio.addEventListener("pause", () => stopMusicFallbackStt("Música pausada."));
-    musicAudio.addEventListener("ended", () => stopMusicFallbackStt("Música encerrada."));
-    musicAutoSttToggle.addEventListener("change", () => {
-      if (musicAutoSttToggle.checked && inputMode === "music") startMusicFallbackStt();
-      else if (!musicAutoSttToggle.checked) stopMusicFallbackStt("Auto-transcrição desativada.");
-      saveSettings();
-    });
 
     const sampleChats = [
       { user: "Mei_CN", msg: "你好！你的直播非常有趣！", avatar: "" },
