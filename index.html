@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Legenda Bilíngue v3 - TikFinity Live</title>
+  <title>Legenda Bilíngue v4 - TikFinity Live</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -18,7 +18,6 @@
 
     body.transparent-page { background: transparent; }
 
-    /* Camada de fundo da TELA TODA */
     .full-bg-layer {
       position: fixed;
       inset: 0;
@@ -67,7 +66,6 @@
       overflow-wrap: anywhere;
     }
 
-    /* Mídia de fundo individual por painel — começa 100% original (opacidade 1) */
     .panel-bg-media {
       position: absolute;
       top: 50%;
@@ -157,19 +155,14 @@
       display: flex; align-items: flex-start; gap: 6px; font-size: 13px; line-height: 1.28;
       white-space: normal; word-break: break-word;
     }
-    .tr-line.extra-lang {
-      margin-top: 1px;
-    }
     .tr-flag {
       font-size: 10px; font-weight: 800; min-width: 26px; text-align: center;
       padding: 1px 4px; border-radius: 4px; background: rgba(167, 139, 250, 0.42);
       color: #ffffff; flex-shrink: 0; margin-top: 2px;
     }
-    .tr-flag.extra {
-      background: rgba(56, 189, 248, 0.48);
-    }
+    .tr-flag.extra { background: rgba(56, 189, 248, 0.48); }
+    .tr-flag.fifth { background: rgba(250, 204, 21, 0.35); color: #fef08a; }
 
-    /* Botão invisível no canto superior direito até clicar ou abrir com F2 */
     .controls-toggle {
       position: fixed; top: 6px; right: 8px; z-index: 2147483647;
       min-width: 120px; height: 32px;
@@ -201,9 +194,7 @@
       background: #1e293b; color: #ffffff; border: 1px solid #334155;
       border-radius: 6px; padding: 4px 6px; font-size: 11px; width: 165px;
     }
-    .controls-panel input[type="file"] {
-      font-size: 10px; color: #cbd5e1; width: 185px;
-    }
+    .controls-panel input[type="file"] { font-size: 10px; color: #cbd5e1; width: 185px; }
     .controls-panel input[type="range"] { width: 115px; accent-color: #38bdf8; }
     .val-tag { min-width: 40px; text-align: right; font-size: 11px; color: #7dd3fc; font-weight: 600; }
     .cfg-feedback { font-size: 11px; color: #4ade80; min-height: 14px; }
@@ -222,13 +213,10 @@
       background: rgba(30, 41, 59, 0.55); border: 1px solid rgba(255,255,255,0.1);
       border-radius: 8px; padding: 7px 8px;
     }
-    .media-block-title {
-      font-size: 11px; font-weight: 700; color: #bae6fd; margin-bottom: 2px;
-    }
+    .media-block-title { font-size: 11px; font-weight: 700; color: #bae6fd; margin-bottom: 2px; }
   </style>
 </head>
 <body>
-  <!-- Fundo da TELA TODA -->
   <div class="full-bg-layer">
     <img class="full-bg-media" id="fullBgImg" alt="" />
     <video class="full-bg-media" id="fullBgVideo" autoplay loop playsinline></video>
@@ -323,7 +311,7 @@
       <button class="btn secondary" id="btnResetVisual" type="button">Resetar Tudo Visual</button>
     </div>
 
-    <div class="section-label">Microfone (Manual)</div>
+    <div class="section-label">Microfone &amp; 5ª Linha Extra</div>
     <label>Idioma do seu mic:
       <select id="micLangSelect">
         <option value="pt-BR">Português (Brasil)</option>
@@ -332,6 +320,19 @@
         <option value="ja-JP">Japonês (JP)</option>
       </select>
     </label>
+    <label>5ª língua (comando de voz):
+      <select id="fifthLangSelect">
+        <option value="">Nenhuma (aguardando voz)</option>
+        <option value="fr">Francês (FR)</option>
+        <option value="de">Alemão (DE)</option>
+        <option value="it">Italiano (IT)</option>
+        <option value="ko">Coreano (KO)</option>
+        <option value="ru">Russo (RU)</option>
+        <option value="zh-CN">Chinês (ZH)</option>
+        <option value="ar">Árabe (AR)</option>
+      </select>
+    </label>
+    <label>Traduzir áudio do vídeo (PT→EN/ES/JP): <input type="checkbox" id="videoAudioSubToggle" checked /></label>
     <label>Ligar mic ao abrir: <input type="checkbox" id="autoMicToggle" checked /></label>
 
     <div class="section-label">Conexão &amp; Voz</div>
@@ -391,7 +392,8 @@
           <div class="tr-line"><span class="tr-flag" id="flag1">EN</span><span id="tr1">—</span></div>
           <div class="tr-line"><span class="tr-flag" id="flag2">ES</span><span id="tr2">—</span></div>
           <div class="tr-line"><span class="tr-flag" id="flag3">JP</span><span id="tr3">—</span></div>
-          <div class="tr-line extra-lang" id="extraMicRow" style="display:none;"><span class="tr-flag extra" id="flagExtra">ZH</span><span id="trExtra">—</span></div>
+          <div class="tr-line extra-lang" id="extraMicRow" style="display:none;"><span class="tr-flag extra" id="flagExtra">CHAT</span><span id="trExtra">—</span></div>
+          <div class="tr-line extra-lang" id="fifthMicRow" style="display:none;"><span class="tr-flag fifth" id="flagFifth">FR</span><span id="trFifth">—</span></div>
         </div>
       </div>
     </section>
@@ -399,7 +401,7 @@
 
   <script>
     const GREETINGS_DB = ["Olá, {user}! Seja muito bem-vindo(a) à live!", "E aí, {user}! Que bom ter você aqui com a gente!", "Bem-vindo(a), {user}! Chega mais e aproveita a transmissão!", "Oi, {user}! Estava faltando você na nossa live!", "Salve, {user}! Puxa uma cadeira e fica à vontade!", "Que alegria ver você aqui, {user}!", "Fala, {user}! Tudo bem por aí? Bem-vindo(a)!", "Atenção, pessoal: {user} acabou de chegar!", "Seja super bem-vindo(a), {user}! Como está seu dia?", "Olha só quem chegou: {user}! Bem-vindo(a) à live!", "Oi, {user}! Muito obrigado(a) por aparecer por aqui!", "Salve salve, {user}! Energia boa com você na live!", "Bem-vindo(a) de volta ou primeira vez, {user}! Fica com a gente!", "Hey, {user}! Que bom que você veio prestigiar a live!", "Chegou o reforço! Bem-vindo(a), {user}!", "Oi, {user}! Sinta-se em casa aqui no chat!", "E aí, {user}! Preparado(a) para uma live incrível?", "Que presença ilustre! Bem-vindo(a), {user}!", "Olá, {user}! Manda um oi no chat pra gente te ver!", "Bem-vindo(a), {user}! Se quiser, diz de onde você está falando!", "Fala comigo, {user}! Seja muito bem-vindo(a)!", "A festa ficou melhor agora que {user} chegou!", "Oi, {user}! Valeu demais por colar na transmissão!", "Salve, {user}! Hoje a live está especial com você aqui!", "Que show ter você por aqui, {user}!", "Olá, {user}! Aproveita, curte e participa do chat!", "Bem-vindo(a), {user}! Espero que você se divirta muito hoje!", "Opa, {user}! Chegou na hora certa!", "Oi, {user}! Que bom ver seu nome aparecendo na tela!", "Seja bem-vindo(a), {user}! Qual a boa de hoje?", "E aí, {user}! Tamo junto na live!", "Olá, {user}! Sua companhia faz toda a diferença!", "Salve, {user}! Fica à vontade pra mandar sua mensagem!", "Bem-vindo(a), {user}! Que seu dia esteja sendo ótimo!", "Olha quem tá na área: {user}!", "Oi, {user}! Chegou trazendo boas vibrações!", "Que honra receber você aqui, {user}!", "Fala, {user}! Manda aquele salve no chat!", "Bem-vindo(a), {user}! A live é sua também!", "Olá, {user}! Espero que goste do conteúdo de hoje!", "Opa! Seja muito bem-vindo(a), {user}!", "Oi, {user}! Muito feliz de você ter entrado!", "Salve, {user}! Pronto(a) pra dar boas risadas hoje?", "Bem-vindo(a), {user}! Senta no sofá virtual e relaxa!", "Chegou bem na hora, {user}! Fica com a gente!", "Olá, {user}! Obrigado(a) por passar aqui na live!", "E aí, {user}! Que bom te encontrar por aqui!", "Bem-vindo(a), {user}! Se gostar, já deixa o seu apoio!", "Fala, {user}! Boa live pra você!", "Oi, {user}! Que legal você ter aparecido!", "Seja bem-vindo(a), {user}! O chat tá liberado!", "Salve, {user}! Como estão as coisas por aí?", "Olha só, {user} entrou na transmissão! Seja bem-vindo(a)!", "Olá, {user}! Fico muito feliz com a sua visita!", "Bem-vindo(a), {user}! Hoje tá animado aqui!", "Opa, {user}! Seja super bem-vindo(a) ao nosso cantinho!", "Oi, {user}! Pode chegar chegando!", "Fala, {user}! Valeu por entrar na live!", "Que maravilha ter você aqui, {user}!", "Olá, {user}! Conta pra gente como foi seu dia!", "Bem-vindo(a), {user}! Curte a live sem pressa!", "Salve, {user}! Vamos animar esse chat!", "E aí, {user}! Que visita boa!", "Oi, {user}! Seu apoio deixa a live mais feliz!", "Seja muito bem-vindo(a), {user}! Aproveita cada minuto!", "Opa! {user} acabou de entrar! Salve!", "Olá, {user}! Pode mandar perguntas ou mensagens no chat!", "Bem-vindo(a), {user}! Estamos muito felizes com sua presença!", "Fala, {user}! Que legal ter você na audiência!", "Oi, {user}! Tudo tranquilo por aí? Bem-vindo(a)!", "Salve, {user}! Já pegou sua água ou café pra acompanhar a live?", "Bem-vindo(a), {user}! A energia aqui acabou de subir!", "Olha quem chegou pra somar: {user}!", "Olá, {user}! Sinta-se totalmente à vontade!", "Oi, {user}! Que bom que o algoritmo te trouxe aqui!", "Seja bem-vindo(a), {user}! Espero te ver mais vezes!", "E aí, {user}! Bora interagir no chat!", "Fala, {user}! Chega mais!", "Salve, {user}! Obrigado(a) por prestigiar!", "Bem-vindo(a), {user}! Aqui é só conversa boa!", "Oi, {user}! Fico feliz demais com sua chegada!", "Olá, {user}! Seja muito bem-vindo(a) ao canal!", "Opa, {user}! Que surpresa boa!", "Bem-vindo(a), {user}! Fica mais um pouquinho com a gente!", "Salve, {user}! Manda um emoji favorito no chat!", "Oi, {user}! A live ficou mais completa agora!", "Seja bem-vindo(a), {user}! Tudo de bom pra você!", "Fala, {user}! Se acomoda aí e aproveita!", "Olá, {user}! Vamos juntos fazer uma ótima live!", "E aí, {user}! Feliz em te receber!", "Bem-vindo(a), {user}! Aproveite a conversa!", "Oi, {user}! Obrigado por dedicar um tempinho à live!", "Salve, {user}! Você é muito bem-vindo(a) aqui!", "Olha só, {user} chegou! Manda um salve, galera!", "Olá, {user}! Que a live deixe seu dia mais leve!", "Bem-vindo(a), {user}! Sempre bom ter gente boa aqui!", "Fala, {user}! Já chegou chegando!", "Oi, {user}! Bem-vindo(a) à transmissão ao vivo!", "Salve, {user}! Aproveita muito!", "Seja muito bem-vindo(a), {user}! É ótimo ter você aqui!"];
-    const STORAGE_KEY = "lumia_legenda_traducao_v3";
+    const STORAGE_KEY = "lumia_legenda_traducao_v4";
 
     let lastGreetingIdx = -1;
     function nextGreeting(user) {
@@ -427,12 +429,13 @@
 
     const btnResetVisual = document.getElementById("btnResetVisual");
     const micLangSelect = document.getElementById("micLangSelect");
+    const fifthLangSelect = document.getElementById("fifthLangSelect");
+    const videoAudioSubToggle = document.getElementById("videoAudioSubToggle");
     const autoMicToggle = document.getElementById("autoMicToggle");
     const showMemberJoin = document.getElementById("showMemberJoin");
     const wsUrlInput = document.getElementById("wsUrl");
     const ttsEnabled = document.getElementById("ttsEnabled");
 
-    // 3 slots independentes de mídia: Tela Toda, Chat e Microfone
     const mediaSlots = {
       full: {
         img: document.getElementById("fullBgImg"),
@@ -567,7 +570,6 @@
         slot.video.muted = !slot.sound.checked;
         slot.video.volume = (Number(slot.vol.value) ?? 80) / 100;
         slot.video.play().catch(() => {
-          // Fallback caso autoplay com som seja bloqueado antes do clique
           slot.video.muted = true;
           slot.video.play().catch(() => {});
         });
@@ -582,9 +584,7 @@
       slot.file.addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        if (slot.objectUrl) {
-          try { URL.revokeObjectURL(slot.objectUrl); } catch {}
-        }
+        if (slot.objectUrl) { try { URL.revokeObjectURL(slot.objectUrl); } catch {} }
         slot.objectUrl = URL.createObjectURL(file);
         slot.url.value = "";
         const type = file.type.startsWith("video/") ? "video" : "image";
@@ -598,12 +598,8 @@
       });
 
       slot.clearBtn.addEventListener("click", () => {
-        if (slot.objectUrl) {
-          try { URL.revokeObjectURL(slot.objectUrl); } catch {}
-          slot.objectUrl = "";
-        }
-        slot.file.value = "";
-        slot.url.value = "";
+        if (slot.objectUrl) { try { URL.revokeObjectURL(slot.objectUrl); } catch {} slot.objectUrl = ""; }
+        slot.file.value = ""; slot.url.value = "";
         setSlotMedia(slot, "");
         applyAppearance(false);
         showFeedback(`Mídia removida (${key.toUpperCase()})`);
@@ -637,6 +633,8 @@
           pageTransparent: Boolean(pageTransparentToggle.checked),
           media: mediaState,
           micLang: micLangSelect.value,
+          fifthLang: fifthLangSelect.value,
+          videoAudioSub: Boolean(videoAudioSubToggle.checked),
           autoMic: Boolean(autoMicToggle.checked),
           showMember: Boolean(showMemberJoin.checked),
           wsUrl: wsUrlInput.value,
@@ -726,13 +724,12 @@
             if (m.opacity !== undefined) slot.opacity.value = m.opacity;
             if (m.sound !== undefined) slot.sound.checked = Boolean(m.sound);
             if (m.vol !== undefined) slot.vol.value = m.vol;
-            if (m.url) {
-              slot.url.value = m.url;
-              setSlotMedia(slot, m.url);
-            }
+            if (m.url) { slot.url.value = m.url; setSlotMedia(slot, m.url); }
           });
         }
         if (s.micLang) micLangSelect.value = s.micLang;
+        if (s.fifthLang !== undefined) fifthLangSelect.value = s.fifthLang;
+        if (s.videoAudioSub !== undefined) videoAudioSubToggle.checked = Boolean(s.videoAudioSub);
         if (s.autoMic !== undefined) autoMicToggle.checked = Boolean(s.autoMic);
         if (s.showMember !== undefined) showMemberJoin.checked = Boolean(s.showMember);
         if (s.wsUrl) wsUrlInput.value = s.wsUrl;
@@ -744,14 +741,11 @@
       fontColorSelect.value = "white"; fontFamilySelect.value = "segoe";
       fontSizeRange.value = "18"; bgColorSelect.value = "black";
       bgOpacityRange.value = "45"; pageTransparentToggle.checked = false;
+      fifthLangSelect.value = "";
       Object.values(mediaSlots).forEach(slot => {
-        if (slot.objectUrl) {
-          try { URL.revokeObjectURL(slot.objectUrl); } catch {}
-          slot.objectUrl = "";
-        }
+        if (slot.objectUrl) { try { URL.revokeObjectURL(slot.objectUrl); } catch {} slot.objectUrl = ""; }
         slot.scale.value = "100"; slot.fit.value = "cover"; slot.opacity.value = "100";
-        slot.sound.checked = true; slot.vol.value = "80";
-        slot.url.value = ""; slot.file.value = "";
+        slot.sound.checked = true; slot.vol.value = "80"; slot.url.value = ""; slot.file.value = "";
         setSlotMedia(slot, "");
       });
       try { localStorage.removeItem(STORAGE_KEY); } catch {}
@@ -762,7 +756,8 @@
     [
       fontColorSelect, fontFamilySelect, fontSizeRange,
       bgColorSelect, bgOpacityRange, pageTransparentToggle,
-      autoMicToggle, showMemberJoin, wsUrlInput, ttsEnabled
+      fifthLangSelect, videoAudioSubToggle, autoMicToggle,
+      showMemberJoin, wsUrlInput, ttsEnabled
     ].forEach(el => {
       el.addEventListener("input", () => applyAppearance(true));
       el.addEventListener("change", () => applyAppearance(true));
@@ -795,10 +790,38 @@
     const extraMicRow = document.getElementById("extraMicRow");
     const flagExtra = document.getElementById("flagExtra");
     const trExtra = document.getElementById("trExtra");
+    const fifthMicRow = document.getElementById("fifthMicRow");
+    const flagFifth = document.getElementById("flagFifth");
+    const trFifth = document.getElementById("trFifth");
 
-    // Guarda a última língua estrangeira diferente de PT/EN/ES/JA que alguém falou no chat
     let lastExtraChatLang = "";
     let lastMicSpokenText = "";
+    let lastUserSpeechAt = 0;
+
+    const LANG_NAME_MAP = {
+      "frances": "fr", "francês": "fr", "french": "fr",
+      "alemao": "de", "alemão": "de", "german": "de",
+      "italiano": "it", "italian": "it",
+      "coreano": "ko", "korean": "ko",
+      "russo": "ru", "russian": "ru",
+      "chines": "zh-CN", "chinês": "zh-CN", "chinese": "zh-CN",
+      "arabe": "ar", "árabe": "ar", "arabic": "ar",
+      "japones": "ja", "japonês": "ja", "japanese": "ja",
+      "espanhol": "es", "spanish": "es",
+      "ingles": "en", "inglês": "en", "english": "en",
+      "portugues": "pt", "português": "pt"
+    };
+
+    function detectVoiceLangCommand(text) {
+      const norm = String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const match = norm.match(/trocar para (?:a lingua |o idioma |a lingua de )?([a-z\s-]+)/);
+      if (!match) return null;
+      const candidate = match[1].trim();
+      for (const [k, code] of Object.entries(LANG_NAME_MAP)) {
+        if (candidate.includes(k)) return code;
+      }
+      return null;
+    }
 
     function normalizeLangCode(code) {
       if (!code) return "";
@@ -887,15 +910,11 @@
       loadVoices();
     }
 
-    function updateQueueBadge() {
-      queueBadge.textContent = `Fila: ${mediaQueue.length}`;
-    }
+    function updateQueueBadge() { queueBadge.textContent = `Fila: ${mediaQueue.length}`; }
 
     function enqueueEvent(taskFn) {
       mediaQueue.push(taskFn);
-      if (mediaQueue.length > 10) {
-        mediaQueue.splice(0, mediaQueue.length - 2);
-      }
+      if (mediaQueue.length > 10) mediaQueue.splice(0, mediaQueue.length - 2);
       updateQueueBadge();
       processMediaQueue();
     }
@@ -903,29 +922,19 @@
     function speakAndWait(text) {
       return new Promise((resolve) => {
         if (!ttsEnabled.checked || !text || !("speechSynthesis" in window)) {
-          setTimeout(resolve, 900);
-          return;
+          setTimeout(resolve, 900); return;
         }
         try {
           const utter = new SpeechSynthesisUtterance(text);
-          utter.lang = "pt-BR";
-          utter.rate = 1.04;
+          utter.lang = "pt-BR"; utter.rate = 1.04;
           const selected = voices.find(v => v.name === voiceSelect.value);
           if (selected) utter.voice = selected;
-
           let done = false;
-          const finish = () => {
-            if (done) return;
-            done = true;
-            resolve();
-          };
-          utter.onend = finish;
-          utter.onerror = finish;
+          const finish = () => { if (done) return; done = true; resolve(); };
+          utter.onend = finish; utter.onerror = finish;
           setTimeout(finish, Math.min(25000, Math.max(4000, text.length * 110)));
           window.speechSynthesis.speak(utter);
-        } catch {
-          resolve();
-        }
+        } catch { resolve(); }
       });
     }
 
@@ -935,11 +944,7 @@
       while (mediaQueue.length > 0) {
         const task = mediaQueue.shift();
         updateQueueBadge();
-        try {
-          await task();
-        } catch (e) {
-          console.warn("Erro na fila:", e);
-        }
+        try { await task(); } catch (e) { console.warn("Erro na fila:", e); }
       }
       isQueueRunning = false;
       updateQueueBadge();
@@ -956,15 +961,12 @@
         const origEl = document.getElementById("chatOriginal");
         const transEl = document.getElementById("chatTranslated");
 
-        // Se a pessoa falar uma língua que não é PT/EN/ES/JA (ex: chinês, russo, coreano, árabe...),
-        // o painel do microfone adiciona essa língua como 4ª tradução automaticamente!
+        // 4ª tradução do microfone: língua do chat (quando diferente de PT/EN/ES/JA)
         const baseMicLangs = ["pt", "en", "es", "ja"];
         if (normLang && normLang !== "auto" && !baseMicLangs.includes(normLang)) {
           lastExtraChatLang = normLang;
           flagExtra.textContent = shortFlagLabel(normLang);
-          if (lastMicSpokenText) {
-            updateMySubtitle(lastMicSpokenText);
-          }
+          if (lastMicSpokenText) updateMySubtitle(lastMicSpokenText);
         }
 
         if (lang.startsWith("pt")) {
@@ -1024,11 +1026,8 @@
             const data = payload.data || {};
             const user = data.nickname || data.uniqueId || "Espectador";
             const avatar = data.profilePictureUrl || data.avatarUrl || data.userAvatar || data.profileImage || "";
-            if (payload.event === "member" || payload.event === "join") {
-              handleMemberJoin(user, avatar);
-            } else if (payload.event === "chat") {
-              handleChatMessage(user, data.comment || "", avatar);
-            }
+            if (payload.event === "member" || payload.event === "join") handleMemberJoin(user, avatar);
+            else if (payload.event === "chat") handleChatMessage(user, data.comment || "", avatar);
           } catch {}
         };
       } catch { wsStatus.textContent = "URL inválida"; }
@@ -1044,26 +1043,10 @@
     let persistentMicStream = null;
 
     function getTargetLanguagesForMic(micLang) {
-      if (micLang.startsWith("en")) return [
-        { code: "pt", label: "PT" },
-        { code: "es", label: "ES" },
-        { code: "ja", label: "JP" }
-      ];
-      if (micLang.startsWith("es")) return [
-        { code: "pt", label: "PT" },
-        { code: "en", label: "EN" },
-        { code: "ja", label: "JP" }
-      ];
-      if (micLang.startsWith("ja")) return [
-        { code: "pt", label: "PT" },
-        { code: "en", label: "EN" },
-        { code: "es", label: "ES" }
-      ];
-      return [
-        { code: "en", label: "EN" },
-        { code: "es", label: "ES" },
-        { code: "ja", label: "JP" }
-      ];
+      if (micLang.startsWith("en")) return [{ code: "pt", label: "PT" }, { code: "es", label: "ES" }, { code: "ja", label: "JP" }];
+      if (micLang.startsWith("es")) return [{ code: "pt", label: "PT" }, { code: "en", label: "EN" }, { code: "ja", label: "JP" }];
+      if (micLang.startsWith("ja")) return [{ code: "pt", label: "PT" }, { code: "en", label: "EN" }, { code: "es", label: "ES" }];
+      return [{ code: "en", label: "EN" }, { code: "es", label: "ES" }, { code: "ja", label: "JP" }];
     }
 
     function updateMicFlagsUI() {
@@ -1074,33 +1057,105 @@
     }
     updateMicFlagsUI();
 
-    async function updateMySubtitle(textSpoken) {
+    async function updateMySubtitle(textSpoken, sourceOverride = "") {
       if (!textSpoken || !textSpoken.trim()) return;
       lastMicSpokenText = textSpoken;
       document.getElementById("micPt").textContent = textSpoken;
-      const src = micLangSelect.value.split("-")[0];
+
+      const src = sourceOverride || micLangSelect.value.split("-")[0];
       const targets = getTargetLanguagesForMic(micLangSelect.value);
       const jobs = targets.map(t => translateText(textSpoken, t.code, src));
 
-      const includeExtra = Boolean(lastExtraChatLang) && !targets.some(t => normalizeLangCode(t.code) === normalizeLangCode(lastExtraChatLang)) && normalizeLangCode(lastExtraChatLang) !== src;
-      if (includeExtra) {
-        jobs.push(translateText(textSpoken, lastExtraChatLang, src));
-      }
+      // 4ª linha: língua do chat
+      const hasExtra = Boolean(lastExtraChatLang) &&
+        !targets.some(t => normalizeLangCode(t.code) === normalizeLangCode(lastExtraChatLang)) &&
+        normalizeLangCode(lastExtraChatLang) !== normalizeLangCode(src);
+      if (hasExtra) jobs.push(translateText(textSpoken, lastExtraChatLang, src));
+
+      // 5ª linha: comando de voz ("trocar para francês", etc.)
+      const fifthCode = fifthLangSelect.value;
+      const hasFifth = Boolean(fifthCode) &&
+        !targets.some(t => normalizeLangCode(t.code) === normalizeLangCode(fifthCode)) &&
+        normalizeLangCode(fifthCode) !== normalizeLangCode(src);
+      if (hasFifth) jobs.push(translateText(textSpoken, fifthCode, src));
 
       const results = await Promise.all(jobs);
-      tr1.textContent = results[0].translated;
-      tr2.textContent = results[1].translated;
-      tr3.textContent = results[2].translated;
+      let idx = 0;
+      tr1.textContent = results[idx++]?.translated || "—";
+      tr2.textContent = results[idx++]?.translated || "—";
+      tr3.textContent = results[idx++]?.translated || "—";
 
-      if (includeExtra && results[3]) {
+      if (hasExtra) {
         flagExtra.textContent = shortFlagLabel(lastExtraChatLang);
-        trExtra.textContent = results[3].translated;
+        trExtra.textContent = results[idx++]?.translated || "—";
         extraMicRow.style.display = "flex";
       } else {
         extraMicRow.style.display = "none";
       }
+
+      if (hasFifth) {
+        flagFifth.textContent = shortFlagLabel(fifthCode);
+        trFifth.textContent = results[idx++]?.translated || "—";
+        fifthMicRow.style.display = "flex";
+      } else {
+        fifthMicRow.style.display = "none";
+      }
+
       applyAppearance(false);
     }
+
+    // Detecção de áudio de vídeo (quando o usuário não falou nos últimos 4s)
+    let videoAudioRec = null;
+    let videoAudioActive = false;
+
+    function initVideoAudioRecognition() {
+      if (!SpeechRecognition) return;
+      videoAudioRec = new SpeechRecognition();
+      videoAudioRec.lang = "pt-BR";
+      videoAudioRec.continuous = true;
+      videoAudioRec.interimResults = false;
+
+      videoAudioRec.onresult = async (event) => {
+        if (!videoAudioSubToggle.checked) return;
+        // Só usa legenda de áudio do vídeo se o usuário não estiver falando
+        if (Date.now() - lastUserSpeechAt < 4000) return;
+        const last = event.results[event.results.length - 1];
+        const lyricPt = last?.[0]?.transcript?.trim();
+        if (!lyricPt) return;
+
+        const [enRes, esRes, jaRes] = await Promise.all([
+          translateText(lyricPt, "en", "pt"),
+          translateText(lyricPt, "es", "pt"),
+          translateText(lyricPt, "ja", "pt")
+        ]);
+        document.getElementById("micPt").textContent = `🎵 [PT] ${lyricPt}`;
+        flag1.textContent = "EN"; tr1.textContent = enRes.translated;
+        flag2.textContent = "ES"; tr2.textContent = esRes.translated;
+        flag3.textContent = "JP"; tr3.textContent = jaRes.translated;
+        applyAppearance(false);
+      };
+
+      videoAudioRec.onend = () => {
+        if (videoAudioActive && videoAudioSubToggle.checked) {
+          setTimeout(() => { try { videoAudioRec.start(); } catch {} }, 1200);
+        }
+      };
+    }
+
+    function syncVideoAudioRecognizer() {
+      if (!videoAudioRec) return;
+      const anyVideoPlaying = Object.values(mediaSlots).some(s => s.video.style.display === "block" && !s.video.paused);
+      if (videoAudioSubToggle.checked && anyVideoPlaying && !videoAudioActive) {
+        videoAudioActive = true;
+        try { videoAudioRec.start(); } catch {}
+      } else if ((!videoAudioSubToggle.checked || !anyVideoPlaying) && videoAudioActive) {
+        videoAudioActive = false;
+        try { videoAudioRec.abort(); } catch {}
+      }
+    }
+
+    initVideoAudioRecognition();
+    setInterval(syncVideoAudioRecognizer, 2500);
 
     function resetMicUi(label = "Mic desligado") {
       micActive = false; micStarting = false;
@@ -1114,14 +1169,9 @@
       if (micPermissionGranted) return true;
       if (!navigator.mediaDevices?.getUserMedia) { micPermissionGranted = true; return true; }
       try {
-        if (!persistentMicStream) {
-          persistentMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        }
-        micPermissionGranted = true;
-        return true;
-      } catch {
-        return false;
-      }
+        if (!persistentMicStream) persistentMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        micPermissionGranted = true; return true;
+      } catch { return false; }
     }
 
     function initRecognition() {
@@ -1140,15 +1190,24 @@
 
       recognition.onresult = (event) => {
         const last = event.results[event.results.length - 1];
-        if (last && last[0]) updateMySubtitle(last[0].transcript);
+        const transcript = last?.[0]?.transcript?.trim();
+        if (!transcript) return;
+        lastUserSpeechAt = Date.now();
+
+        const cmdLang = detectVoiceLangCommand(transcript);
+        if (cmdLang) {
+          fifthLangSelect.value = cmdLang;
+          showFeedback(`5ª linha: ${shortFlagLabel(cmdLang)}`);
+          if (lastMicSpokenText) updateMySubtitle(lastMicSpokenText);
+          return;
+        }
+        updateMySubtitle(transcript);
       };
 
       recognition.onerror = (e) => {
         micStarting = false;
         if (e.error === "not-allowed" || e.error === "service-not-allowed") {
-          micPermissionGranted = false;
-          resetMicUi("Permissão negada no navegador");
-          return;
+          micPermissionGranted = false; resetMicUi("Permissão negada no navegador"); return;
         }
         if (e.error === "audio-capture") { resetMicUi("Sem microfone"); return; }
         if (e.error === "aborted") return;
@@ -1179,15 +1238,11 @@
     initRecognition();
 
     micLangSelect.addEventListener("change", () => {
-      updateMicFlagsUI();
-      applyAppearance(true);
+      updateMicFlagsUI(); applyAppearance(true);
       if (recognition) {
         const wasActive = micActive;
         recognition.lang = micLangSelect.value || "pt-BR";
-        if (wasActive) {
-          try { recognition.abort(); } catch {}
-          setTimeout(() => startMicOnce(), 350);
-        }
+        if (wasActive) { try { recognition.abort(); } catch {} setTimeout(() => startMicOnce(), 350); }
       }
     });
 
@@ -1197,9 +1252,7 @@
       else startMicOnce();
     });
 
-    if (autoMicToggle.checked) {
-      setTimeout(() => startMicOnce(), 500);
-    }
+    if (autoMicToggle.checked) setTimeout(() => startMicOnce(), 500);
 
     const sampleChats = [
       { user: "Mei_CN", msg: "你好！你的直播非常有趣！", avatar: "" },
@@ -1220,11 +1273,8 @@
       handleMemberJoin(s.user, s.avatar);
     });
     btnTestMic.addEventListener("click", () => {
-      const lang = micLangSelect.value;
-      if (lang.startsWith("en")) updateMySubtitle("Welcome to my live stream! Thanks for watching!");
-      else if (lang.startsWith("es")) updateMySubtitle("¡Bienvenidos a mi transmisión en vivo! ¡Gracias por vernos!");
-      else if (lang.startsWith("ja")) updateMySubtitle("配信に来てくれてありがとう！楽しんでください！");
-      else updateMySubtitle("Obrigado por assistir à live! Sejam todos muito bem-vindos!");
+      if (!fifthLangSelect.value) fifthLangSelect.value = "fr";
+      updateMySubtitle("Obrigado por assistir à live! Sejam todos muito bem-vindos!");
     });
   </script>
 </body>
