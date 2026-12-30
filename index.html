@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Legenda Bilíngue v18 - TikFinity Live</title>
+  <title>Legenda Bilíngue v20 - TikFinity Live</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -493,6 +493,7 @@
       </select>
     </label>
     <label>Ler minha fala em voz alta (Maria/Daniel/Google): <input type="checkbox" id="speakMyMicToggle" /></label>
+    <label>Voz da minha fala: <select id="myVoiceSelect"></select></label>
     <label>Falar minha fala na língua do chat: <input type="checkbox" id="speakMicNativeToggle" checked /></label>
     <label>Ler chat em voz alta: <input type="checkbox" id="ttsEnabled" checked /></label>
 
@@ -558,7 +559,7 @@
 
   <script>
     const GREETINGS_DB = ["Olá, {user}! Seja muito bem-vindo(a) à live!", "E aí, {user}! Que bom ter você aqui com a gente!", "Bem-vindo(a), {user}! Chega mais e aproveita a transmissão!", "Oi, {user}! Estava faltando você na nossa live!", "Salve, {user}! Puxa uma cadeira e fica à vontade!", "Que alegria ver você aqui, {user}!", "Fala, {user}! Tudo bem por aí? Bem-vindo(a)!", "Atenção, pessoal: {user} acabou de chegar!", "Seja super bem-vindo(a), {user}! Como está seu dia?", "Olha só quem chegou: {user}! Bem-vindo(a) à live!", "Oi, {user}! Muito obrigado(a) por aparecer por aqui!", "Salve salve, {user}! Energia boa com você na live!", "Bem-vindo(a) de volta ou primeira vez, {user}! Fica com a gente!", "Hey, {user}! Que bom que você veio prestigiar a live!", "Chegou o reforço! Bem-vindo(a), {user}!", "Oi, {user}! Sinta-se em casa aqui no chat!", "E aí, {user}! Preparado(a) para uma live incrível?", "Que presença ilustre! Bem-vindo(a), {user}!", "Olá, {user}! Manda um oi no chat pra gente te ver!", "Bem-vindo(a), {user}! Se quiser, diz de onde você está falando!", "Fala comigo, {user}! Seja muito bem-vindo(a)!", "A festa ficou melhor agora que {user} chegou!", "Oi, {user}! Valeu demais por colar na transmissão!", "Salve, {user}! Hoje a live está especial com você aqui!", "Que show ter você por aqui, {user}!", "Olá, {user}! Aproveita, curte e participa do chat!", "Bem-vindo(a), {user}! Espero que você se divirta muito hoje!", "Opa, {user}! Chegou na hora certa!", "Oi, {user}! Que bom ver seu nome aparecendo na tela!", "Seja bem-vindo(a), {user}! Qual a boa de hoje?", "E aí, {user}! Tamo junto na live!", "Olá, {user}! Sua companhia faz toda a diferença!", "Salve, {user}! Fica à vontade pra mandar sua mensagem!", "Bem-vindo(a), {user}! Que seu dia esteja sendo ótimo!", "Olha quem tá na área: {user}!", "Oi, {user}! Chegou trazendo boas vibrações!", "Que honra receber você aqui, {user}!", "Fala, {user}! Manda aquele salve no chat!", "Bem-vindo(a), {user}! A live é sua também!", "Olá, {user}! Espero que goste do conteúdo de hoje!", "Opa! Seja muito bem-vindo(a), {user}!", "Oi, {user}! Muito feliz de você ter entrado!", "Salve, {user}! Pronto(a) pra dar boas risadas hoje?", "Bem-vindo(a), {user}! Senta no sofá virtual e relaxa!", "Chegou bem na hora, {user}! Fica com a gente!", "Olá, {user}! Obrigado(a) por passar aqui na live!", "E aí, {user}! Que bom te encontrar por aqui!", "Bem-vindo(a), {user}! Se gostar, já deixa o seu apoio!", "Fala, {user}! Boa live pra você!", "Oi, {user}! Que legal você ter aparecido!", "Seja bem-vindo(a), {user}! O chat tá liberado!", "Salve, {user}! Como estão as coisas por aí?", "Olha só, {user} entrou na transmissão! Seja bem-vindo(a)!", "Olá, {user}! Fico muito feliz com a sua visita!", "Bem-vindo(a), {user}! Hoje tá animado aqui!", "Opa, {user}! Seja super bem-vindo(a) ao nosso cantinho!", "Oi, {user}! Pode chegar chegando!", "Fala, {user}! Valeu por entrar na live!", "Que maravilha ter você aqui, {user}!", "Olá, {user}! Conta pra gente como foi seu dia!", "Bem-vindo(a), {user}! Curte a live sem pressa!", "Salve, {user}! Vamos animar esse chat!", "E aí, {user}! Que visita boa!", "Oi, {user}! Seu apoio deixa a live mais feliz!", "Seja muito bem-vindo(a), {user}! Aproveita cada minuto!", "Opa! {user} acabou de entrar! Salve!", "Olá, {user}! Pode mandar perguntas ou mensagens no chat!", "Bem-vindo(a), {user}! Estamos muito felizes com sua presença!", "Fala, {user}! Que legal ter você na audiência!", "Oi, {user}! Tudo tranquilo por aí? Bem-vindo(a)!", "Salve, {user}! Já pegou sua água ou café pra acompanhar a live?", "Bem-vindo(a), {user}! A energia aqui acabou de subir!", "Olha quem chegou pra somar: {user}!", "Olá, {user}! Sinta-se totalmente à vontade!", "Oi, {user}! Que bom que o algoritmo te trouxe aqui!", "Seja bem-vindo(a), {user}! Espero te ver mais vezes!", "E aí, {user}! Bora interagir no chat!", "Fala, {user}! Chega mais!", "Salve, {user}! Obrigado(a) por prestigiar!", "Bem-vindo(a), {user}! Aqui é só conversa boa!", "Oi, {user}! Fico feliz demais com sua chegada!", "Olá, {user}! Seja muito bem-vindo(a) ao canal!", "Opa, {user}! Que surpresa boa!", "Bem-vindo(a), {user}! Fica mais um pouquinho com a gente!", "Salve, {user}! Manda um emoji favorito no chat!", "Oi, {user}! A live ficou mais completa agora!", "Seja bem-vindo(a), {user}! Tudo de bom pra você!", "Fala, {user}! Se acomoda aí e aproveita!", "Olá, {user}! Vamos juntos fazer uma ótima live!", "E aí, {user}! Feliz em te receber!", "Bem-vindo(a), {user}! Aproveite a conversa!", "Oi, {user}! Obrigado por dedicar um tempinho à live!", "Salve, {user}! Você é muito bem-vindo(a) aqui!", "Olha só, {user} chegou! Manda um salve, galera!", "Olá, {user}! Que a live deixe seu dia mais leve!", "Bem-vindo(a), {user}! Sempre bom ter gente boa aqui!", "Fala, {user}! Já chegou chegando!", "Oi, {user}! Bem-vindo(a) à transmissão ao vivo!", "Salve, {user}! Aproveita muito!", "Seja muito bem-vindo(a), {user}! É ótimo ter você aqui!"];
-    const STORAGE_KEY = "lumia_legenda_traducao_v18";
+    const STORAGE_KEY = "lumia_legenda_traducao_v20";
 
     let lastGreetingIdx = -1;
     function nextGreeting(user) {
@@ -595,6 +596,7 @@
     const toggleLang4 = document.getElementById("toggleLang4");
     const nativeVoiceGender = document.getElementById("nativeVoiceGender");
     const speakMyMicToggle = document.getElementById("speakMyMicToggle");
+    const myVoiceSelect = document.getElementById("myVoiceSelect");
     const speakMicNativeToggle = document.getElementById("speakMicNativeToggle");
     const toggleLang5 = document.getElementById("toggleLang5");
     const btnAllLangsOn = document.getElementById("btnAllLangsOn");
@@ -823,6 +825,7 @@
           musicAutoStt: Boolean(musicAutoSttToggle.checked),
           nativeVoiceGender: nativeVoiceGender.value || "auto",
           speakMyMic: Boolean(speakMyMicToggle.checked),
+          myVoice: myVoiceSelect.value || "",
           speakMicNative: Boolean(speakMicNativeToggle.checked),
           langToggles: {
             l4: Boolean(toggleLang4.checked),
@@ -926,6 +929,7 @@
         if (s.musicAutoStt !== undefined) musicAutoSttToggle.checked = Boolean(s.musicAutoStt);
         if (s.nativeVoiceGender) nativeVoiceGender.value = s.nativeVoiceGender;
         if (s.speakMyMic !== undefined) speakMyMicToggle.checked = Boolean(s.speakMyMic);
+        if (s.myVoice) myVoiceSelect.value = s.myVoice;
         if (s.speakMicNative !== undefined) speakMicNativeToggle.checked = Boolean(s.speakMicNative);
         if (s.langToggles) {
           if (s.langToggles.l4 !== undefined) toggleLang4.checked = Boolean(s.langToggles.l4);
@@ -961,7 +965,7 @@
       fontColorSelect, fontFamilySelect, fontSizeRange,
       bgColorSelect, bgOpacityRange, pageTransparentToggle,
       fifthLangSelect, autoMicToggle,
-      showMemberJoin, wsUrlInput, ttsEnabled, musicAutoSttToggle, nativeVoiceGender, speakMyMicToggle, speakMicNativeToggle
+      showMemberJoin, wsUrlInput, ttsEnabled, musicAutoSttToggle, nativeVoiceGender, speakMyMicToggle, myVoiceSelect, speakMicNativeToggle
     ].forEach(el => {
       el.addEventListener("input", () => applyAppearance(true));
       el.addEventListener("change", () => applyAppearance(true));
@@ -970,7 +974,7 @@
     [toggleLang4, toggleLang5].forEach(cb => {
       cb.addEventListener("change", () => {
         saveSettings();
-        if (lastMicSpokenText) updateMySubtitle(lastMicSpokenText);
+        if (lastMicSpokenText) updateMySubtitle(lastMicSpokenText, "", false);
         showFeedback("Idiomas da fala atualizados");
       });
     });
@@ -980,7 +984,7 @@
       if (!cb) return;
       cb.addEventListener("change", () => {
         saveSettings();
-        if (lastMicSpokenText) updateMySubtitle(lastMicSpokenText);
+        if (lastMicSpokenText) updateMySubtitle(lastMicSpokenText, "", false);
         showFeedback("Idiomas extras atualizados");
       });
     });
@@ -989,7 +993,7 @@
       [toggleLang4, toggleLang5].forEach(cb => { cb.checked = true; });
       EXTRA_LANG_CODES.forEach(c => { if (extraLangCheckboxes[c]) extraLangCheckboxes[c].checked = true; });
       saveSettings();
-      if (lastMicSpokenText) updateMySubtitle(lastMicSpokenText);
+      if (lastMicSpokenText) updateMySubtitle(lastMicSpokenText, "", false);
       showFeedback("Todos os idiomas ligados");
     });
 
@@ -997,7 +1001,7 @@
       [toggleLang4, toggleLang5].forEach(cb => { cb.checked = false; });
       EXTRA_LANG_CODES.forEach(c => { if (extraLangCheckboxes[c]) extraLangCheckboxes[c].checked = false; });
       saveSettings();
-      if (lastMicSpokenText) updateMySubtitle(lastMicSpokenText);
+      if (lastMicSpokenText) updateMySubtitle(lastMicSpokenText, "", false);
       showFeedback("Todos os idiomas desligados");
     });
 
@@ -1132,14 +1136,45 @@
         if (!("speechSynthesis" in window)) return;
         voices = window.speechSynthesis.getVoices() || [];
         voiceSelect.innerHTML = "";
+        const prevMain = voiceSelect.value;
+        const prevMine = myVoiceSelect.value;
         const ptVoices = voices.filter(v => v.lang.toLowerCase().startsWith("pt"));
         const list = ptVoices.length ? ptVoices : voices;
+
+        voiceSelect.innerHTML = "";
+        myVoiceSelect.innerHTML = "";
+
+        const optAutoMine = document.createElement("option");
+        optAutoMine.value = "";
+        optAutoMine.textContent = "Mesma da voz principal";
+        myVoiceSelect.appendChild(optAutoMine);
+
+        const rankVoice = (v) => {
+          const n = (v.name || "").toLowerCase();
+          if (n.includes("maria")) return 0;
+          if (n.includes("daniel")) return 1;
+          if (n.includes("google")) return 2;
+          return 3;
+        };
+        const sortedVoices = [...voices].sort((a, b) => rankVoice(a) - rankVoice(b));
+
         list.forEach((v, i) => {
           const opt = document.createElement("option");
           opt.value = v.name; opt.textContent = `${v.name} (${v.lang})`;
           if (v.lang.toLowerCase().includes("pt-br") && i === 0) opt.selected = true;
           voiceSelect.appendChild(opt);
         });
+
+        sortedVoices.forEach(v => {
+          const opt = document.createElement("option");
+          opt.value = v.name;
+          const tag = /maria|daniel|google/i.test(v.name) ? " ★" : "";
+          opt.textContent = `${v.name} (${v.lang})${tag}`;
+          myVoiceSelect.appendChild(opt);
+        });
+
+        if (prevMain && Array.from(voiceSelect.options).some(o => o.value === prevMain)) voiceSelect.value = prevMain;
+        if (prevMine && Array.from(myVoiceSelect.options).some(o => o.value === prevMine)) myVoiceSelect.value = prevMine;
       } catch {}
     }
 
@@ -1197,29 +1232,71 @@
       return map[c] || c || "pt-BR";
     }
 
-    function speakAndWait(text, langCode = "pt-BR") {
+    const recentTtsMap = new Map(); // key -> timestamp
+
+    function shouldSkipDuplicateTts(text, langCode, cooldownMs = 15000) {
+      const clean = String(text || "").trim().toLowerCase().replace(/[.,!?;:]+$/g, "");
+      if (!clean) return true;
+      const normLang = normalizeLangCode(langCode);
+      const key = `${normLang}::${clean}`;
+      const now = Date.now();
+      const prev = recentTtsMap.get(key) || 0;
+      if (now - prev < cooldownMs) return true;
+      recentTtsMap.set(key, now);
+      if (recentTtsMap.size > 100) {
+        const firstKey = recentTtsMap.keys().next().value;
+        recentTtsMap.delete(firstKey);
+      }
+      return false;
+    }
+
+    function speakAndWait(text, langCode = "pt-BR", cooldownMs = 15000, forcedVoiceName = "") {
       return new Promise((resolve) => {
         if (!ttsEnabled.checked || !text || !("speechSynthesis" in window)) {
-          setTimeout(resolve, 900); return;
+          setTimeout(resolve, 400); return;
+        }
+        if (shouldSkipDuplicateTts(text, langCode, cooldownMs)) {
+          resolve(); return;
         }
         try {
+          const wasMicListening = Boolean(micActive && recognition);
+          if (wasMicListening) {
+            try { recognition.abort(); } catch {}
+          }
           const bcp47 = langCodeToBcp47(langCode);
           const utter = new SpeechSynthesisUtterance(text);
           utter.lang = bcp47;
           utter.rate = 1.03;
 
           let selected = null;
-          if (bcp47.toLowerCase().startsWith("pt")) {
-            selected = voices.find(v => v.name === voiceSelect.value) || pickVoiceForLang("pt-BR", nativeVoiceGender.value);
-          } else {
-            selected = pickVoiceForLang(bcp47, nativeVoiceGender.value);
+          if (forcedVoiceName) {
+            selected = voices.find(v => v.name === forcedVoiceName) || null;
+          }
+          if (!selected) {
+            if (bcp47.toLowerCase().startsWith("pt")) {
+              selected = voices.find(v => v.name === voiceSelect.value) || pickVoiceForLang("pt-BR", nativeVoiceGender.value);
+            } else {
+              selected = pickVoiceForLang(bcp47, nativeVoiceGender.value);
+            }
           }
           if (selected) utter.voice = selected;
 
           let done = false;
-          const finish = () => { if (done) return; done = true; resolve(); };
+          const finish = () => {
+            if (done) return;
+            done = true;
+            if (wasMicListening && inputMode === "mic") {
+              setTimeout(() => {
+                if (micActive && !micStarting) {
+                  micStarting = true;
+                  try { recognition.start(); } catch { micStarting = false; }
+                }
+              }, 450);
+            }
+            resolve();
+          };
           utter.onend = finish; utter.onerror = finish;
-          setTimeout(finish, Math.min(25000, Math.max(4000, text.length * 110)));
+          setTimeout(finish, Math.min(25000, Math.max(3500, text.length * 105)));
           window.speechSynthesis.speak(utter);
         } catch { resolve(); }
       });
@@ -1248,12 +1325,11 @@
         const origEl = document.getElementById("chatOriginal");
         const transEl = document.getElementById("chatTranslated");
 
-        // 4ª tradução do microfone: língua do chat (quando diferente de PT/EN/ES/JA)
-        const baseMicLangs = ["pt", "en", "es", "ja"];
-        if (normLang && normLang !== "auto" && !baseMicLangs.includes(normLang)) {
+        // 4ª linha: acompanha SEMPRE o último idioma estrangeiro do chat (RU -> JA -> FR etc.)
+        if (normLang && normLang !== "auto" && normLang !== "pt") {
           lastExtraChatLang = normLang;
           flagExtra.textContent = shortFlagLabel(normLang);
-          if (lastMicSpokenText) updateMySubtitle(lastMicSpokenText);
+          if (lastMicSpokenText) updateMySubtitle(lastMicSpokenText, "", false);
         }
 
         if (lang.startsWith("pt")) {
@@ -1270,8 +1346,9 @@
           transEl.innerHTML = `<span class="chat-user">@${escapeHtml(user)}</span>${escapeHtml(ptRes.translated)}`;
           renderChatExtras([{ flag: "ES", text: esRes.translated }]);
           applyAppearance(false);
-          await speakAndWait(`${user} disse: ${ptRes.translated}`, "pt-BR");
-          await speakAndWait(comment.trim(), "en-US");
+          await speakAndWait(`${user} disse: ${ptRes.translated}`, "pt-BR", 15000);
+          await new Promise(r => setTimeout(r, 250));
+          await speakAndWait(comment.trim(), "en-US", 15000);
         } else {
           const enRes = await translateText(comment.trim(), "en", lang);
           chatLangBadge.textContent = `${langUpper} → PT + EN`;
@@ -1279,8 +1356,9 @@
           transEl.innerHTML = `<span class="chat-user">@${escapeHtml(user)}</span>${escapeHtml(ptRes.translated)}`;
           renderChatExtras([{ flag: "EN", text: enRes.translated }]);
           applyAppearance(false);
-          await speakAndWait(`${user} disse: ${ptRes.translated}`, "pt-BR");
-          await speakAndWait(comment.trim(), normLang || lang);
+          await speakAndWait(`${user} disse: ${ptRes.translated}`, "pt-BR", 15000);
+          await new Promise(r => setTimeout(r, 250));
+          await speakAndWait(comment.trim(), normLang || lang, 15000);
         }
       });
     }
@@ -1346,10 +1424,17 @@
     }
     updateMicFlagsUI();
 
-    async function updateMySubtitle(textSpoken, sourceOverride = "") {
+    let lastMicTtsText = "";
+    let lastMicTtsAt = 0;
+    let lastNativeTtsText = "";
+    let lastNativeTtsAt = 0;
+
+    async function updateMySubtitle(textSpoken, sourceOverride = "", allowTts = true) {
       if (!textSpoken || !textSpoken.trim()) return;
-      lastMicSpokenText = textSpoken;
-      document.getElementById("micPt").textContent = textSpoken;
+      const cleanSpoken = textSpoken.trim();
+      const isSameSpeech = cleanSpoken.toLowerCase() === String(lastMicSpokenText || "").trim().toLowerCase();
+      lastMicSpokenText = cleanSpoken;
+      document.getElementById("micPt").textContent = cleanSpoken;
 
       const src = sourceOverride || micLangSelect.value.split("-")[0];
       const targets = getTargetLanguagesForMic(micLangSelect.value);
@@ -1421,18 +1506,29 @@
         }
       }
 
-      // Lê a sua própria fala em voz alta com a voz selecionada (ex: Maria, Daniel, Google)
-      if (speakMyMicToggle?.checked && textSpoken && textSpoken.trim()) {
-        enqueueEvent(async () => {
-          await speakAndWait(textSpoken.trim(), micLangSelect.value || "pt-BR");
-        });
+      const nowTs = Date.now();
+      // Lê a sua própria fala em voz alta apenas quando é uma fala nova (não em refresh de idioma do chat)
+      if (allowTts && !isSameSpeech && speakMyMicToggle?.checked) {
+        const normSpoken = cleanSpoken.toLowerCase();
+        if (!(normSpoken === lastMicTtsText && nowTs - lastMicTtsAt < 15000)) {
+          lastMicTtsText = normSpoken;
+          lastMicTtsAt = nowTs;
+          enqueueEvent(async () => {
+            await speakAndWait(cleanSpoken, micLangSelect.value || "pt-BR", 15000, myVoiceSelect.value || "");
+          });
+        }
       }
 
-      // Fala a tradução na língua nativa da última pessoa estrangeira do chat (ex: russo, chinês, francês)
-      if (speakMicNativeToggle?.checked && hasExtra && extraTranslatedText && extraTranslatedText !== "—") {
-        enqueueEvent(async () => {
-          await speakAndWait(extraTranslatedText, lastExtraChatLang);
-        });
+      // Fala a tradução na língua nativa da última pessoa estrangeira do chat apenas quando é fala nova
+      if (allowTts && !isSameSpeech && speakMicNativeToggle?.checked && hasExtra && extraTranslatedText && extraTranslatedText !== "—") {
+        const normNative = `${lastExtraChatLang}::${extraTranslatedText.trim().toLowerCase()}`;
+        if (!(normNative === lastNativeTtsText && nowTs - lastNativeTtsAt < 15000)) {
+          lastNativeTtsText = normNative;
+          lastNativeTtsAt = nowTs;
+          enqueueEvent(async () => {
+            await speakAndWait(extraTranslatedText, lastExtraChatLang, 15000);
+          });
+        }
       }
 
       const musicGrid = document.getElementById("musicAllLangsGrid");
@@ -1481,7 +1577,7 @@
         if (cmdLang) {
           fifthLangSelect.value = cmdLang;
           showFeedback(`5ª linha: ${shortFlagLabel(cmdLang)}`);
-          if (lastMicSpokenText) updateMySubtitle(lastMicSpokenText);
+          if (lastMicSpokenText) updateMySubtitle(lastMicSpokenText, "", false);
           return;
         }
         updateMySubtitle(transcript);
