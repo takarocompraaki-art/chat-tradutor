@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Legenda Bilíngue v6 - TikFinity Live</title>
+  <title>Legenda Bilíngue v7 - TikFinity Live</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -232,6 +232,24 @@
     }
     .playlist-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
     .playlist-meta { font-size: 10px; color: #cbd5e1; display: flex; justify-content: space-between; }
+    .playlist-item-main {
+      display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1;
+    }
+    .playlist-item-lyric {
+      font-size: 9px; color: #94a3b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .playlist-item-actions {
+      display: flex; gap: 3px; flex-shrink: 0;
+    }
+    .mini-btn {
+      background: #1e293b; color: #e2e8f0; border: 1px solid #475569;
+      border-radius: 4px; padding: 2px 5px; font-size: 9px; font-weight: 700; cursor: pointer;
+    }
+    .mini-btn:hover { background: #334155; }
+    .lyric-line-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      font-size: 10px; color: #cbd5e1;
+    }
     .controls-panel textarea {
       background: #1e293b; color: #ffffff; border: 1px solid #334155;
       border-radius: 6px; padding: 5px 6px; font-size: 10px; width: 100%;
@@ -336,21 +354,28 @@
         <span id="plCountLabel">Playlist: 0 / 50 músicas</span>
         <span id="plNowPlaying">Nenhuma</span>
       </div>
-      <label>Arquivo de música (até 50):
+      <label>Músicas (até 50):
         <input type="file" id="musicFilesInput" accept="audio/*,.mp3,.wav,.ogg,.m4a" multiple />
       </label>
-      <label>Arquivo legenda (.srt / .txt):
+      <label>Legendas (.srt/.txt em lote):
+        <input type="file" id="lyricBatchInput" accept=".srt,.txt,text/plain" multiple />
+      </label>
+      <label>Legenda da música atual:
         <input type="file" id="lyricFileInput" accept=".srt,.txt,text/plain" />
       </label>
-      <label>Ou colar letra / SRT:
-        <span style="font-size:10px;color:#94a3b8;">PT → EN/ES/JP</span>
-      </label>
-      <textarea id="lyricTextArea" placeholder="Cole aqui a letra ou .srt da música atual..."></textarea>
+      <div class="lyric-line-bar">
+        <span id="lyricLineStatus">Linha: 0 / 0</span>
+        <span style="display:flex;gap:4px;">
+          <button class="mini-btn" id="btnPrevLine" type="button">⬅️ Linha</button>
+          <button class="mini-btn" id="btnNextLine" type="button">Linha ➡️</button>
+        </span>
+      </div>
+      <textarea id="lyricTextArea" placeholder="Letra ou .srt vinculada à música selecionada..."></textarea>
       <div class="btn-row">
         <button class="btn secondary" id="btnPrevTrack" type="button">⏮️</button>
         <button class="btn" id="btnPlayPauseTrack" type="button">▶️ Tocar</button>
         <button class="btn secondary" id="btnNextTrack" type="button">⏭️</button>
-        <button class="btn secondary" id="btnApplyLyric" type="button">Traduzir Linha</button>
+        <button class="btn secondary" id="btnApplyLyric" type="button">Salvar &amp; Traduzir</button>
       </div>
       <div class="btn-row">
         <button class="btn secondary" id="btnAutoLyricCycle" type="button">🔄 Auto-Legenda: OFF</button>
@@ -452,7 +477,7 @@
 
   <script>
     const GREETINGS_DB = ["Olá, {user}! Seja muito bem-vindo(a) à live!", "E aí, {user}! Que bom ter você aqui com a gente!", "Bem-vindo(a), {user}! Chega mais e aproveita a transmissão!", "Oi, {user}! Estava faltando você na nossa live!", "Salve, {user}! Puxa uma cadeira e fica à vontade!", "Que alegria ver você aqui, {user}!", "Fala, {user}! Tudo bem por aí? Bem-vindo(a)!", "Atenção, pessoal: {user} acabou de chegar!", "Seja super bem-vindo(a), {user}! Como está seu dia?", "Olha só quem chegou: {user}! Bem-vindo(a) à live!", "Oi, {user}! Muito obrigado(a) por aparecer por aqui!", "Salve salve, {user}! Energia boa com você na live!", "Bem-vindo(a) de volta ou primeira vez, {user}! Fica com a gente!", "Hey, {user}! Que bom que você veio prestigiar a live!", "Chegou o reforço! Bem-vindo(a), {user}!", "Oi, {user}! Sinta-se em casa aqui no chat!", "E aí, {user}! Preparado(a) para uma live incrível?", "Que presença ilustre! Bem-vindo(a), {user}!", "Olá, {user}! Manda um oi no chat pra gente te ver!", "Bem-vindo(a), {user}! Se quiser, diz de onde você está falando!", "Fala comigo, {user}! Seja muito bem-vindo(a)!", "A festa ficou melhor agora que {user} chegou!", "Oi, {user}! Valeu demais por colar na transmissão!", "Salve, {user}! Hoje a live está especial com você aqui!", "Que show ter você por aqui, {user}!", "Olá, {user}! Aproveita, curte e participa do chat!", "Bem-vindo(a), {user}! Espero que você se divirta muito hoje!", "Opa, {user}! Chegou na hora certa!", "Oi, {user}! Que bom ver seu nome aparecendo na tela!", "Seja bem-vindo(a), {user}! Qual a boa de hoje?", "E aí, {user}! Tamo junto na live!", "Olá, {user}! Sua companhia faz toda a diferença!", "Salve, {user}! Fica à vontade pra mandar sua mensagem!", "Bem-vindo(a), {user}! Que seu dia esteja sendo ótimo!", "Olha quem tá na área: {user}!", "Oi, {user}! Chegou trazendo boas vibrações!", "Que honra receber você aqui, {user}!", "Fala, {user}! Manda aquele salve no chat!", "Bem-vindo(a), {user}! A live é sua também!", "Olá, {user}! Espero que goste do conteúdo de hoje!", "Opa! Seja muito bem-vindo(a), {user}!", "Oi, {user}! Muito feliz de você ter entrado!", "Salve, {user}! Pronto(a) pra dar boas risadas hoje?", "Bem-vindo(a), {user}! Senta no sofá virtual e relaxa!", "Chegou bem na hora, {user}! Fica com a gente!", "Olá, {user}! Obrigado(a) por passar aqui na live!", "E aí, {user}! Que bom te encontrar por aqui!", "Bem-vindo(a), {user}! Se gostar, já deixa o seu apoio!", "Fala, {user}! Boa live pra você!", "Oi, {user}! Que legal você ter aparecido!", "Seja bem-vindo(a), {user}! O chat tá liberado!", "Salve, {user}! Como estão as coisas por aí?", "Olha só, {user} entrou na transmissão! Seja bem-vindo(a)!", "Olá, {user}! Fico muito feliz com a sua visita!", "Bem-vindo(a), {user}! Hoje tá animado aqui!", "Opa, {user}! Seja super bem-vindo(a) ao nosso cantinho!", "Oi, {user}! Pode chegar chegando!", "Fala, {user}! Valeu por entrar na live!", "Que maravilha ter você aqui, {user}!", "Olá, {user}! Conta pra gente como foi seu dia!", "Bem-vindo(a), {user}! Curte a live sem pressa!", "Salve, {user}! Vamos animar esse chat!", "E aí, {user}! Que visita boa!", "Oi, {user}! Seu apoio deixa a live mais feliz!", "Seja muito bem-vindo(a), {user}! Aproveita cada minuto!", "Opa! {user} acabou de entrar! Salve!", "Olá, {user}! Pode mandar perguntas ou mensagens no chat!", "Bem-vindo(a), {user}! Estamos muito felizes com sua presença!", "Fala, {user}! Que legal ter você na audiência!", "Oi, {user}! Tudo tranquilo por aí? Bem-vindo(a)!", "Salve, {user}! Já pegou sua água ou café pra acompanhar a live?", "Bem-vindo(a), {user}! A energia aqui acabou de subir!", "Olha quem chegou pra somar: {user}!", "Olá, {user}! Sinta-se totalmente à vontade!", "Oi, {user}! Que bom que o algoritmo te trouxe aqui!", "Seja bem-vindo(a), {user}! Espero te ver mais vezes!", "E aí, {user}! Bora interagir no chat!", "Fala, {user}! Chega mais!", "Salve, {user}! Obrigado(a) por prestigiar!", "Bem-vindo(a), {user}! Aqui é só conversa boa!", "Oi, {user}! Fico feliz demais com sua chegada!", "Olá, {user}! Seja muito bem-vindo(a) ao canal!", "Opa, {user}! Que surpresa boa!", "Bem-vindo(a), {user}! Fica mais um pouquinho com a gente!", "Salve, {user}! Manda um emoji favorito no chat!", "Oi, {user}! A live ficou mais completa agora!", "Seja bem-vindo(a), {user}! Tudo de bom pra você!", "Fala, {user}! Se acomoda aí e aproveita!", "Olá, {user}! Vamos juntos fazer uma ótima live!", "E aí, {user}! Feliz em te receber!", "Bem-vindo(a), {user}! Aproveite a conversa!", "Oi, {user}! Obrigado por dedicar um tempinho à live!", "Salve, {user}! Você é muito bem-vindo(a) aqui!", "Olha só, {user} chegou! Manda um salve, galera!", "Olá, {user}! Que a live deixe seu dia mais leve!", "Bem-vindo(a), {user}! Sempre bom ter gente boa aqui!", "Fala, {user}! Já chegou chegando!", "Oi, {user}! Bem-vindo(a) à transmissão ao vivo!", "Salve, {user}! Aproveita muito!", "Seja muito bem-vindo(a), {user}! É ótimo ter você aqui!"];
-    const STORAGE_KEY = "lumia_legenda_traducao_v6";
+    const STORAGE_KEY = "lumia_legenda_traducao_v7";
 
     let lastGreetingIdx = -1;
     function nextGreeting(user) {
@@ -1251,15 +1276,19 @@
 
 
     // =========================================================================
-    // PLAYLIST DE MÚSICAS (ATÉ 50) + LEGENDA .SRT / .TXT SEM CONFLITO COM MIC
+    // PLAYLIST DE MÚSICAS (ATÉ 50) COM VÍNCULO ESTRITO MÚSICA ↔ LEGENDA (.SRT/.TXT)
     // =========================================================================
     const MAX_PLAYLIST = 50;
     const musicFilesInput = document.getElementById("musicFilesInput");
+    const lyricBatchInput = document.getElementById("lyricBatchInput");
     const lyricFileInput = document.getElementById("lyricFileInput");
     const lyricTextArea = document.getElementById("lyricTextArea");
     const playlistList = document.getElementById("playlistList");
     const plCountLabel = document.getElementById("plCountLabel");
     const plNowPlaying = document.getElementById("plNowPlaying");
+    const lyricLineStatus = document.getElementById("lyricLineStatus");
+    const btnPrevLine = document.getElementById("btnPrevLine");
+    const btnNextLine = document.getElementById("btnNextLine");
     const btnPrevTrack = document.getElementById("btnPrevTrack");
     const btnPlayPauseTrack = document.getElementById("btnPlayPauseTrack");
     const btnNextTrack = document.getElementById("btnNextTrack");
@@ -1270,11 +1299,16 @@
     const musicAudio = new Audio();
     musicAudio.preload = "auto";
 
-    let playlist = []; // { name, url, lyrics: [{ timeSec, text }] }
+    // Cada item: { name, baseName, url, lyricName, rawLyric, lyrics: [{ timeSec, text }], lineIdx }
+    let playlist = [];
     let currentTrackIdx = -1;
     let autoLyricTimer = null;
     let autoLyricEnabled = false;
-    let lastLyricLineSent = "";
+    let lastLyricKeySent = "";
+
+    function stripExtension(filename) {
+      return String(filename || "").replace(/\.[^.]+$/, "").trim().toLowerCase();
+    }
 
     function parseTimeToSec(str) {
       const m = str.trim().match(/(\d+):(\d+):(\d+)[,.](\d+)/);
@@ -1303,40 +1337,88 @@
       return entries;
     }
 
+    function updateLyricStatusUI() {
+      const track = currentTrackIdx >= 0 ? playlist[currentTrackIdx] : null;
+      const total = track?.lyrics?.length || 0;
+      const cur = total ? Math.min(track.lineIdx + 1, total) : 0;
+      lyricLineStatus.textContent = `Linha: ${cur} / ${total}`;
+    }
+
     function renderPlaylistUI() {
       plCountLabel.textContent = `Playlist: ${playlist.length} / ${MAX_PLAYLIST} músicas`;
-      plNowPlaying.textContent = currentTrackIdx >= 0 && playlist[currentTrackIdx]
-        ? playlist[currentTrackIdx].name
-        : "Nenhuma";
+      const activeTrack = currentTrackIdx >= 0 ? playlist[currentTrackIdx] : null;
+      plNowPlaying.textContent = activeTrack ? `Música ${currentTrackIdx + 1}: ${activeTrack.name}` : "Nenhuma";
 
       playlistList.innerHTML = "";
       playlist.forEach((track, idx) => {
         const row = document.createElement("div");
         row.className = "playlist-item" + (idx === currentTrackIdx ? " active" : "");
-        const label = document.createElement("span");
-        label.textContent = `${idx + 1}. ${track.name}`;
-        row.appendChild(label);
+
+        const main = document.createElement("div");
+        main.className = "playlist-item-main";
+        const title = document.createElement("span");
+        title.textContent = `Música ${idx + 1}: ${track.name}`;
+        const sub = document.createElement("div");
+        sub.className = "playlist-item-lyric";
+        const lyricCount = track.lyrics?.length || 0;
+        sub.textContent = track.lyricName
+          ? `Legenda: ${track.lyricName} (${lyricCount} linhas)`
+          : "Legenda: nenhuma (.srt / .txt)";
+        main.appendChild(title);
+        main.appendChild(sub);
+
+        const actions = document.createElement("div");
+        actions.className = "playlist-item-actions";
+        const attachBtn = document.createElement("button");
+        attachBtn.type = "button";
+        attachBtn.className = "mini-btn";
+        attachBtn.textContent = "+SRT/TXT";
+        attachBtn.title = "Vincular legenda exclusivamente a esta música";
+        attachBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          selectTrackForEditing(idx, false);
+          lyricFileInput.click();
+        });
+        actions.appendChild(attachBtn);
+
+        row.appendChild(main);
+        row.appendChild(actions);
         row.addEventListener("click", () => playTrack(idx));
         playlistList.appendChild(row);
       });
+      updateLyricStatusUI();
     }
 
-    async function publishMusicLyric(lineText) {
-      const clean = String(lineText || "").trim();
-      if (!clean || clean === lastLyricLineSent) return;
-      // Não sobrescreve se o usuário falou nos últimos 4 segundos
+    function selectTrackForEditing(idx, shouldPlay = false) {
+      if (idx < 0 || idx >= playlist.length) return;
+      currentTrackIdx = idx;
+      const track = playlist[idx];
+      lyricTextArea.value = track.rawLyric || "";
+      renderPlaylistUI();
+      if (shouldPlay) playTrack(idx);
+    }
+
+    async function publishTrackLyricLine(trackIdx, lineIdx, force = false) {
+      const track = playlist[trackIdx];
+      if (!track || !track.lyrics || !track.lyrics.length) return;
+      const clamped = Math.max(0, Math.min(track.lyrics.length - 1, lineIdx));
+      track.lineIdx = clamped;
+      const item = track.lyrics[clamped];
+      const key = `${trackIdx}:${clamped}:${item.text}`;
+      if (!force && key === lastLyricKeySent) return;
       if (Date.now() - lastUserSpeechAt < 4000) return;
-      lastLyricLineSent = clean;
+      lastLyricKeySent = key;
 
       const [enRes, esRes, jaRes] = await Promise.all([
-        translateText(clean, "en", "pt"),
-        translateText(clean, "es", "pt"),
-        translateText(clean, "ja", "pt")
+        translateText(item.text, "en", "pt"),
+        translateText(item.text, "es", "pt"),
+        translateText(item.text, "ja", "pt")
       ]);
-      document.getElementById("micPt").textContent = `🎵 ${clean}`;
+      document.getElementById("micPt").textContent = `🎵 [M${trackIdx + 1}] ${item.text}`;
       flag1.textContent = "EN"; tr1.textContent = enRes.translated;
       flag2.textContent = "ES"; tr2.textContent = esRes.translated;
       flag3.textContent = "JP"; tr3.textContent = jaRes.translated;
+      updateLyricStatusUI();
       applyAppearance(false);
     }
 
@@ -1344,17 +1426,201 @@
       if (!playlist.length) return;
       currentTrackIdx = ((idx % playlist.length) + playlist.length) % playlist.length;
       const track = playlist[currentTrackIdx];
+      track.lineIdx = 0;
+      lastLyricKeySent = "";
+      lyricTextArea.value = track.rawLyric || "";
+
       musicAudio.src = track.url;
       musicAudio.play().then(() => {
         btnPlayPauseTrack.textContent = "⏸️ Pausar";
       }).catch(() => {
         btnPlayPauseTrack.textContent = "▶️ Tocar";
       });
+
       if (track.lyrics && track.lyrics.length) {
-        lyricTextArea.value = track.lyrics.map(x => x.text).join("\n");
-        publishMusicLyric(track.lyrics[0].text);
+        publishTrackLyricLine(currentTrackIdx, 0, true);
+      } else {
+        document.getElementById("micPt").textContent = `🎵 [M${currentTrackIdx + 1}] ${track.name} (sem legenda vinculada)`;
+        tr1.textContent = "—"; tr2.textContent = "—"; tr3.textContent = "—";
       }
       renderPlaylistUI();
+    }
+
+    musicFilesInput.addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const available = MAX_PLAYLIST - playlist.length;
+      if (available <= 0) {
+        showFeedback("Limite de 50 músicas atingido!", true);
+        return;
+      }
+      const toAdd = files.slice(0, available);
+      toAdd.forEach(file => {
+        playlist.push({
+          name: file.name,
+          baseName: stripExtension(file.name),
+          url: URL.createObjectURL(file),
+          lyricName: "",
+          rawLyric: "",
+          lyrics: [],
+          lineIdx: 0
+        });
+      });
+      if (currentTrackIdx === -1) playTrack(0);
+      else renderPlaylistUI();
+      showFeedback(`${toAdd.length} música(s) adicionada(s).`);
+      musicFilesInput.value = "";
+    });
+
+    // Vincula legendas em lote pelo nome do arquivo (ex: "musica 1.mp3" ↔ "musica 1.srt")
+    lyricBatchInput.addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length || !playlist.length) {
+        showFeedback("Adicione as músicas primeiro.", true);
+        return;
+      }
+      let matched = 0;
+      for (const file of files) {
+        const base = stripExtension(file.name);
+        const targetIdx = playlist.findIndex(p => p.baseName === base || p.baseName.includes(base) || base.includes(p.baseName));
+        if (targetIdx === -1) continue;
+        const content = await file.text();
+        playlist[targetIdx].lyricName = file.name;
+        playlist[targetIdx].rawLyric = content;
+        playlist[targetIdx].lyrics = parseLyricsContent(content);
+        playlist[targetIdx].lineIdx = 0;
+        matched++;
+      }
+      if (currentTrackIdx >= 0 && playlist[currentTrackIdx]) {
+        lyricTextArea.value = playlist[currentTrackIdx].rawLyric || "";
+      }
+      renderPlaylistUI();
+      showFeedback(`${matched} legenda(s) vinculada(s) pelo nome.`);
+      lyricBatchInput.value = "";
+    });
+
+    // Vincula legenda exclusivamente à música atual (nunca vaza para outras)
+    lyricFileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const content = String(reader.result || "");
+        lyricTextArea.value = content;
+        const parsed = parseLyricsContent(content);
+        if (currentTrackIdx >= 0 && playlist[currentTrackIdx]) {
+          const track = playlist[currentTrackIdx];
+          track.lyricName = file.name;
+          track.rawLyric = content;
+          track.lyrics = parsed;
+          track.lineIdx = 0;
+          lastLyricKeySent = "";
+          if (parsed.length) publishTrackLyricLine(currentTrackIdx, 0, true);
+        }
+        renderPlaylistUI();
+        showFeedback(`Legenda vinculada (${parsed.length} linhas)`);
+      };
+      reader.readAsText(file, "utf-8");
+      lyricFileInput.value = "";
+    });
+
+    btnApplyLyric.addEventListener("click", () => {
+      const content = lyricTextArea.value;
+      const parsed = parseLyricsContent(content);
+      if (currentTrackIdx >= 0 && playlist[currentTrackIdx]) {
+        const track = playlist[currentTrackIdx];
+        track.lyricName = track.lyricName || "texto_manual";
+        track.rawLyric = content;
+        track.lyrics = parsed;
+        track.lineIdx = 0;
+        lastLyricKeySent = "";
+        if (parsed.length) publishTrackLyricLine(currentTrackIdx, 0, true);
+      }
+      renderPlaylistUI();
+      showFeedback("Legenda salva na música atual!");
+    });
+
+    btnPrevLine.addEventListener("click", () => {
+      if (currentTrackIdx < 0 || !playlist[currentTrackIdx]?.lyrics?.length) return;
+      const next = Math.max(0, playlist[currentTrackIdx].lineIdx - 1);
+      publishTrackLyricLine(currentTrackIdx, next, true);
+    });
+
+    btnNextLine.addEventListener("click", () => {
+      if (currentTrackIdx < 0 || !playlist[currentTrackIdx]?.lyrics?.length) return;
+      const total = playlist[currentTrackIdx].lyrics.length;
+      const next = Math.min(total - 1, playlist[currentTrackIdx].lineIdx + 1);
+      publishTrackLyricLine(currentTrackIdx, next, true);
+    });
+
+    btnPlayPauseTrack.addEventListener("click", () => {
+      if (!playlist.length) return;
+      if (currentTrackIdx === -1) { playTrack(0); return; }
+      if (musicAudio.paused) {
+        musicAudio.play().catch(() => {});
+        btnPlayPauseTrack.textContent = "⏸️ Pausar";
+      } else {
+        musicAudio.pause();
+        btnPlayPauseTrack.textContent = "▶️ Tocar";
+      }
+    });
+
+    btnPrevTrack.addEventListener("click", () => playTrack(currentTrackIdx - 1));
+    btnNextTrack.addEventListener("click", () => playTrack(currentTrackIdx + 1));
+
+    musicAudio.addEventListener("ended", () => {
+      if (playlist.length > 0) playTrack(currentTrackIdx + 1);
+    });
+
+    // Sincronização por tempo do .srt apenas da música ativa
+    musicAudio.addEventListener("timeupdate", () => {
+      if (currentTrackIdx < 0 || !playlist[currentTrackIdx]) return;
+      const track = playlist[currentTrackIdx];
+      const timed = (track.lyrics || []).filter(x => typeof x.timeSec === "number");
+      if (!timed.length) return;
+      const t = musicAudio.currentTime;
+      let activeIdx = 0;
+      for (let i = 0; i < timed.length; i++) {
+        if (t >= timed[i].timeSec) activeIdx = i;
+        else break;
+      }
+      const origIdx = track.lyrics.indexOf(timed[activeIdx]);
+      if (origIdx >= 0) publishTrackLyricLine(currentTrackIdx, origIdx, false);
+    });
+
+    // Auto-legenda sequencial (nunca aleatória) da música ativa
+    btnAutoLyricCycle.addEventListener("click", () => {
+      autoLyricEnabled = !autoLyricEnabled;
+      btnAutoLyricCycle.textContent = autoLyricEnabled ? "🔄 Auto-Legenda: ON" : "🔄 Auto-Legenda: OFF";
+      clearInterval(autoLyricTimer);
+      if (!autoLyricEnabled) return;
+
+      autoLyricTimer = setInterval(() => {
+        if (currentTrackIdx < 0 || !playlist[currentTrackIdx]) return;
+        const track = playlist[currentTrackIdx];
+        if (!track.lyrics || !track.lyrics.length) return;
+        const nextIdx = (track.lineIdx + 1) % track.lyrics.length;
+        publishTrackLyricLine(currentTrackIdx, nextIdx, true);
+      }, 5000);
+    });
+
+    btnClearPlaylist.addEventListener("click", () => {
+      clearInterval(autoLyricTimer);
+      autoLyricEnabled = false;
+      btnAutoLyricCycle.textContent = "🔄 Auto-Legenda: OFF";
+      musicAudio.pause();
+      musicAudio.removeAttribute("src");
+      playlist.forEach(p => { try { URL.revokeObjectURL(p.url); } catch {} });
+      playlist = [];
+      currentTrackIdx = -1;
+      lastLyricKeySent = "";
+      lyricTextArea.value = "";
+      btnPlayPauseTrack.textContent = "▶️ Tocar";
+      renderPlaylistUI();
+      showFeedback("Playlist limpa");
+    });
+
+    renderPlaylistUI();
     }
 
     musicFilesInput.addEventListener("change", (e) => {
