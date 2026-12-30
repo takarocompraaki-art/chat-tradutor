@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Legenda Bilíngue v2 - TikFinity Live</title>
+  <title>Legenda Bilíngue v3 - TikFinity Live</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -18,6 +18,28 @@
 
     body.transparent-page { background: transparent; }
 
+    /* Camada de fundo da TELA TODA */
+    .full-bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .full-bg-media {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(1);
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      opacity: 1;
+      display: none;
+    }
+
     .overlay-wrapper {
       width: 100%;
       min-height: 33vh;
@@ -27,13 +49,12 @@
       gap: 8px;
       padding: 10px 12px;
       position: relative;
-      z-index: 1;
+      z-index: 2;
     }
 
-    /* Camada de mídia de fundo (imagem ou vídeo) dentro de cada painel */
     .panel {
       position: relative;
-      background-color: rgba(12, 14, 22, 0.85);
+      background-color: transparent;
       border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 14px;
       padding: 10px 14px;
@@ -46,26 +67,25 @@
       overflow-wrap: anywhere;
     }
 
+    /* Mídia de fundo individual por painel — começa 100% original (opacidade 1) */
     .panel-bg-media {
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%) scale(1);
-      min-width: 100%;
-      min-height: 100%;
       width: 100%;
       height: 100%;
       object-fit: cover;
       pointer-events: none;
       z-index: 0;
-      opacity: 0.45;
+      opacity: 1;
       display: none;
     }
 
     .panel-bg-tint {
       position: absolute;
       inset: 0;
-      background-color: rgba(12, 14, 22, 0.85);
+      background-color: rgba(12, 14, 22, 0.65);
       pointer-events: none;
       z-index: 1;
     }
@@ -107,7 +127,7 @@
     .chat-user { font-weight: 700; color: #38bdf8; margin-right: 6px; }
 
     .chat-original {
-      font-size: 12px; opacity: 0.9; margin-bottom: 3px;
+      font-size: 12px; opacity: 0.92; margin-bottom: 3px;
       line-height: 1.28; white-space: normal; word-break: break-word;
     }
     .chat-translated {
@@ -118,13 +138,13 @@
       display: flex; flex-direction: column; gap: 3px; margin-top: 4px;
     }
     .chat-translated-extra {
-      font-size: 13px; line-height: 1.28; opacity: 0.95;
+      font-size: 13px; line-height: 1.28; opacity: 0.96;
       display: flex; align-items: flex-start; gap: 6px;
       white-space: normal; word-break: break-word;
     }
     .chat-extra-flag {
       font-size: 9px; font-weight: 800; min-width: 24px; text-align: center;
-      padding: 1px 4px; border-radius: 4px; background: rgba(56, 189, 248, 0.35);
+      padding: 1px 4px; border-radius: 4px; background: rgba(56, 189, 248, 0.45);
       color: #ffffff; flex-shrink: 0; margin-top: 2px;
     }
 
@@ -137,10 +157,16 @@
       display: flex; align-items: flex-start; gap: 6px; font-size: 13px; line-height: 1.28;
       white-space: normal; word-break: break-word;
     }
+    .tr-line.extra-lang {
+      margin-top: 1px;
+    }
     .tr-flag {
-      font-size: 10px; font-weight: 800; min-width: 24px; text-align: center;
-      padding: 1px 4px; border-radius: 4px; background: rgba(167, 139, 250, 0.35);
+      font-size: 10px; font-weight: 800; min-width: 26px; text-align: center;
+      padding: 1px 4px; border-radius: 4px; background: rgba(167, 139, 250, 0.42);
       color: #ffffff; flex-shrink: 0; margin-top: 2px;
+    }
+    .tr-flag.extra {
+      background: rgba(56, 189, 248, 0.48);
     }
 
     /* Botão invisível no canto superior direito até clicar ou abrir com F2 */
@@ -156,8 +182,8 @@
 
     .controls-panel {
       position: fixed; top: 44px; right: 10px; z-index: 2147483646;
-      width: 330px; max-height: calc(100vh - 56px); overflow-y: auto;
-      background: #0f172a; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.32);
+      width: 345px; max-height: calc(100vh - 56px); overflow-y: auto;
+      background: rgba(15, 23, 42, 0.96); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.32);
       border-radius: 12px; padding: 12px; font-size: 12px;
       display: none; flex-direction: column; gap: 8px; pointer-events: auto;
     }
@@ -166,16 +192,17 @@
     .section-label {
       font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px;
       color: #94a3b8; border-top: 1px solid rgba(255, 255, 255, 0.14); padding-top: 6px;
+      font-weight: 700;
     }
     .controls-panel label {
       display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #e2e8f0;
     }
     .controls-panel input[type="text"], .controls-panel select {
       background: #1e293b; color: #ffffff; border: 1px solid #334155;
-      border-radius: 6px; padding: 4px 6px; font-size: 11px; width: 155px;
+      border-radius: 6px; padding: 4px 6px; font-size: 11px; width: 165px;
     }
     .controls-panel input[type="file"] {
-      font-size: 10px; color: #cbd5e1; width: 175px;
+      font-size: 10px; color: #cbd5e1; width: 185px;
     }
     .controls-panel input[type="range"] { width: 115px; accent-color: #38bdf8; }
     .val-tag { min-width: 40px; text-align: right; font-size: 11px; color: #7dd3fc; font-weight: 600; }
@@ -190,9 +217,23 @@
     .btn.danger { background: #dc2626; }
     .status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #ef4444; margin-right: 4px; }
     .status-dot.online { background: #22c55e; }
+    .media-block {
+      display: flex; flex-direction: column; gap: 5px;
+      background: rgba(30, 41, 59, 0.55); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px; padding: 7px 8px;
+    }
+    .media-block-title {
+      font-size: 11px; font-weight: 700; color: #bae6fd; margin-bottom: 2px;
+    }
   </style>
 </head>
 <body>
+  <!-- Fundo da TELA TODA -->
+  <div class="full-bg-layer">
+    <img class="full-bg-media" id="fullBgImg" alt="" />
+    <video class="full-bg-media" id="fullBgVideo" autoplay loop playsinline></video>
+  </div>
+
   <button class="controls-toggle" id="toggleControls" type="button" title="Clique ou pressione F2 para abrir configurações">⚙️ Controles (F2)</button>
 
   <div class="controls-panel" id="controlsPanel">
@@ -224,49 +265,62 @@
         <span class="val-tag" id="fontSizeVal">18px</span>
       </span>
     </label>
-    <label>Fundo da legenda:
+    <label>Fundo do painel (cor):
       <select id="bgColorSelect">
         <option value="black">Preto</option>
         <option value="white">Branco</option>
         <option value="transparent">Transparente</option>
       </select>
     </label>
-    <label>Opacidade do fundo:
+    <label>Opacidade do painel:
       <span style="display:flex;align-items:center;gap:4px;">
-        <input type="range" id="bgOpacityRange" min="0" max="100" value="85" />
-        <span class="val-tag" id="bgOpacityVal">85%</span>
+        <input type="range" id="bgOpacityRange" min="0" max="100" value="45" />
+        <span class="val-tag" id="bgOpacityVal">45%</span>
       </span>
     </label>
-    <label>Fundo da página transparente: <input type="checkbox" id="pageTransparentToggle" /></label>
+    <label>Página transparente (OBS/Live): <input type="checkbox" id="pageTransparentToggle" /></label>
 
-    <div class="section-label">Imagem ou Vídeo de Fundo do Painel</div>
-    <label>Arquivo (img/vídeo):
-      <input type="file" id="bgMediaFile" accept="image/*,video/*" />
-    </label>
-    <label>Ou URL (img/vídeo):
-      <input type="text" id="bgMediaUrl" placeholder="https://.../fundo.mp4" />
-    </label>
-    <label>Tamanho (zoom):
-      <span style="display:flex;align-items:center;gap:4px;">
-        <input type="range" id="bgMediaScale" min="50" max="250" value="100" />
-        <span class="val-tag" id="bgMediaScaleVal">100%</span>
-      </span>
-    </label>
-    <label>Ajuste da mídia:
-      <select id="bgMediaFit">
-        <option value="cover">Preencher (cover)</option>
-        <option value="contain">Inteira (contain)</option>
-      </select>
-    </label>
-    <label>Opacidade da mídia:
-      <span style="display:flex;align-items:center;gap:4px;">
-        <input type="range" id="bgMediaOpacity" min="0" max="100" value="45" />
-        <span class="val-tag" id="bgMediaOpacityVal">45%</span>
-      </span>
-    </label>
+    <div class="section-label">Mídia de Fundo — Tela Toda</div>
+    <div class="media-block">
+      <div class="media-block-title">🖥️ Tela toda (imagem ou vídeo com som)</div>
+      <label>Arquivo: <input type="file" id="fullMediaFile" accept="image/*,video/*" /></label>
+      <label>Ou URL: <input type="text" id="fullMediaUrl" placeholder="https://.../fundo.mp4" /></label>
+      <label>Tamanho: <span style="display:flex;align-items:center;gap:4px;"><input type="range" id="fullMediaScale" min="50" max="250" value="100" /><span class="val-tag" id="fullMediaScaleVal">100%</span></span></label>
+      <label>Ajuste: <select id="fullMediaFit"><option value="cover">Preencher (cover)</option><option value="contain">Inteira (contain)</option></select></label>
+      <label>Opacidade: <span style="display:flex;align-items:center;gap:4px;"><input type="range" id="fullMediaOpacity" min="0" max="100" value="100" /><span class="val-tag" id="fullMediaOpacityVal">100%</span></span></label>
+      <label>Som do vídeo: <input type="checkbox" id="fullMediaSound" checked /></label>
+      <label>Volume: <span style="display:flex;align-items:center;gap:4px;"><input type="range" id="fullMediaVol" min="0" max="100" value="80" /><span class="val-tag" id="fullMediaVolVal">80%</span></span></label>
+      <div class="btn-row"><button class="btn secondary" id="btnClearFullMedia" type="button">Remover Tela Toda</button></div>
+    </div>
+
+    <div class="section-label">Mídia de Fundo — Painel Chat (Superior)</div>
+    <div class="media-block">
+      <div class="media-block-title">💬 Painel do Chat</div>
+      <label>Arquivo: <input type="file" id="chatMediaFile" accept="image/*,video/*" /></label>
+      <label>Ou URL: <input type="text" id="chatMediaUrl" placeholder="https://.../chat.mp4" /></label>
+      <label>Tamanho: <span style="display:flex;align-items:center;gap:4px;"><input type="range" id="chatMediaScale" min="50" max="250" value="100" /><span class="val-tag" id="chatMediaScaleVal">100%</span></span></label>
+      <label>Ajuste: <select id="chatMediaFit"><option value="cover">Preencher (cover)</option><option value="contain">Inteira (contain)</option></select></label>
+      <label>Opacidade: <span style="display:flex;align-items:center;gap:4px;"><input type="range" id="chatMediaOpacity" min="0" max="100" value="100" /><span class="val-tag" id="chatMediaOpacityVal">100%</span></span></label>
+      <label>Som do vídeo: <input type="checkbox" id="chatMediaSound" checked /></label>
+      <label>Volume: <span style="display:flex;align-items:center;gap:4px;"><input type="range" id="chatMediaVol" min="0" max="100" value="80" /><span class="val-tag" id="chatMediaVolVal">80%</span></span></label>
+      <div class="btn-row"><button class="btn secondary" id="btnClearChatMedia" type="button">Remover do Chat</button></div>
+    </div>
+
+    <div class="section-label">Mídia de Fundo — Painel Microfone (Inferior)</div>
+    <div class="media-block">
+      <div class="media-block-title">🎙️ Painel do Microfone</div>
+      <label>Arquivo: <input type="file" id="micMediaFile" accept="image/*,video/*" /></label>
+      <label>Ou URL: <input type="text" id="micMediaUrl" placeholder="https://.../mic.mp4" /></label>
+      <label>Tamanho: <span style="display:flex;align-items:center;gap:4px;"><input type="range" id="micMediaScale" min="50" max="250" value="100" /><span class="val-tag" id="micMediaScaleVal">100%</span></span></label>
+      <label>Ajuste: <select id="micMediaFit"><option value="cover">Preencher (cover)</option><option value="contain">Inteira (contain)</option></select></label>
+      <label>Opacidade: <span style="display:flex;align-items:center;gap:4px;"><input type="range" id="micMediaOpacity" min="0" max="100" value="100" /><span class="val-tag" id="micMediaOpacityVal">100%</span></span></label>
+      <label>Som do vídeo: <input type="checkbox" id="micMediaSound" checked /></label>
+      <label>Volume: <span style="display:flex;align-items:center;gap:4px;"><input type="range" id="micMediaVol" min="0" max="100" value="80" /><span class="val-tag" id="micMediaVolVal">80%</span></span></label>
+      <div class="btn-row"><button class="btn secondary" id="btnClearMicMedia" type="button">Remover do Mic</button></div>
+    </div>
+
     <div class="btn-row">
-      <button class="btn secondary" id="btnClearMedia" type="button">Remover Mídia</button>
-      <button class="btn secondary" id="btnResetVisual" type="button">Resetar Visual</button>
+      <button class="btn secondary" id="btnResetVisual" type="button">Resetar Tudo Visual</button>
     </div>
 
     <div class="section-label">Microfone (Manual)</div>
@@ -300,7 +354,7 @@
   <div class="overlay-wrapper">
     <section class="panel chat-panel" id="chatPanel">
       <img class="panel-bg-media" id="chatBgImg" alt="" />
-      <video class="panel-bg-media" id="chatBgVideo" autoplay loop muted playsinline></video>
+      <video class="panel-bg-media" id="chatBgVideo" autoplay loop playsinline></video>
       <div class="panel-bg-tint" id="chatBgTint"></div>
       <div class="panel-content">
         <div class="panel-header">
@@ -325,7 +379,7 @@
 
     <section class="panel mic-panel" id="micPanel">
       <img class="panel-bg-media" id="micBgImg" alt="" />
-      <video class="panel-bg-media" id="micBgVideo" autoplay loop muted playsinline></video>
+      <video class="panel-bg-media" id="micBgVideo" autoplay loop playsinline></video>
       <div class="panel-bg-tint" id="micBgTint"></div>
       <div class="panel-content">
         <div class="panel-header">
@@ -337,6 +391,7 @@
           <div class="tr-line"><span class="tr-flag" id="flag1">EN</span><span id="tr1">—</span></div>
           <div class="tr-line"><span class="tr-flag" id="flag2">ES</span><span id="tr2">—</span></div>
           <div class="tr-line"><span class="tr-flag" id="flag3">JP</span><span id="tr3">—</span></div>
+          <div class="tr-line extra-lang" id="extraMicRow" style="display:none;"><span class="tr-flag extra" id="flagExtra">ZH</span><span id="trExtra">—</span></div>
         </div>
       </div>
     </section>
@@ -344,7 +399,7 @@
 
   <script>
     const GREETINGS_DB = ["Olá, {user}! Seja muito bem-vindo(a) à live!", "E aí, {user}! Que bom ter você aqui com a gente!", "Bem-vindo(a), {user}! Chega mais e aproveita a transmissão!", "Oi, {user}! Estava faltando você na nossa live!", "Salve, {user}! Puxa uma cadeira e fica à vontade!", "Que alegria ver você aqui, {user}!", "Fala, {user}! Tudo bem por aí? Bem-vindo(a)!", "Atenção, pessoal: {user} acabou de chegar!", "Seja super bem-vindo(a), {user}! Como está seu dia?", "Olha só quem chegou: {user}! Bem-vindo(a) à live!", "Oi, {user}! Muito obrigado(a) por aparecer por aqui!", "Salve salve, {user}! Energia boa com você na live!", "Bem-vindo(a) de volta ou primeira vez, {user}! Fica com a gente!", "Hey, {user}! Que bom que você veio prestigiar a live!", "Chegou o reforço! Bem-vindo(a), {user}!", "Oi, {user}! Sinta-se em casa aqui no chat!", "E aí, {user}! Preparado(a) para uma live incrível?", "Que presença ilustre! Bem-vindo(a), {user}!", "Olá, {user}! Manda um oi no chat pra gente te ver!", "Bem-vindo(a), {user}! Se quiser, diz de onde você está falando!", "Fala comigo, {user}! Seja muito bem-vindo(a)!", "A festa ficou melhor agora que {user} chegou!", "Oi, {user}! Valeu demais por colar na transmissão!", "Salve, {user}! Hoje a live está especial com você aqui!", "Que show ter você por aqui, {user}!", "Olá, {user}! Aproveita, curte e participa do chat!", "Bem-vindo(a), {user}! Espero que você se divirta muito hoje!", "Opa, {user}! Chegou na hora certa!", "Oi, {user}! Que bom ver seu nome aparecendo na tela!", "Seja bem-vindo(a), {user}! Qual a boa de hoje?", "E aí, {user}! Tamo junto na live!", "Olá, {user}! Sua companhia faz toda a diferença!", "Salve, {user}! Fica à vontade pra mandar sua mensagem!", "Bem-vindo(a), {user}! Que seu dia esteja sendo ótimo!", "Olha quem tá na área: {user}!", "Oi, {user}! Chegou trazendo boas vibrações!", "Que honra receber você aqui, {user}!", "Fala, {user}! Manda aquele salve no chat!", "Bem-vindo(a), {user}! A live é sua também!", "Olá, {user}! Espero que goste do conteúdo de hoje!", "Opa! Seja muito bem-vindo(a), {user}!", "Oi, {user}! Muito feliz de você ter entrado!", "Salve, {user}! Pronto(a) pra dar boas risadas hoje?", "Bem-vindo(a), {user}! Senta no sofá virtual e relaxa!", "Chegou bem na hora, {user}! Fica com a gente!", "Olá, {user}! Obrigado(a) por passar aqui na live!", "E aí, {user}! Que bom te encontrar por aqui!", "Bem-vindo(a), {user}! Se gostar, já deixa o seu apoio!", "Fala, {user}! Boa live pra você!", "Oi, {user}! Que legal você ter aparecido!", "Seja bem-vindo(a), {user}! O chat tá liberado!", "Salve, {user}! Como estão as coisas por aí?", "Olha só, {user} entrou na transmissão! Seja bem-vindo(a)!", "Olá, {user}! Fico muito feliz com a sua visita!", "Bem-vindo(a), {user}! Hoje tá animado aqui!", "Opa, {user}! Seja super bem-vindo(a) ao nosso cantinho!", "Oi, {user}! Pode chegar chegando!", "Fala, {user}! Valeu por entrar na live!", "Que maravilha ter você aqui, {user}!", "Olá, {user}! Conta pra gente como foi seu dia!", "Bem-vindo(a), {user}! Curte a live sem pressa!", "Salve, {user}! Vamos animar esse chat!", "E aí, {user}! Que visita boa!", "Oi, {user}! Seu apoio deixa a live mais feliz!", "Seja muito bem-vindo(a), {user}! Aproveita cada minuto!", "Opa! {user} acabou de entrar! Salve!", "Olá, {user}! Pode mandar perguntas ou mensagens no chat!", "Bem-vindo(a), {user}! Estamos muito felizes com sua presença!", "Fala, {user}! Que legal ter você na audiência!", "Oi, {user}! Tudo tranquilo por aí? Bem-vindo(a)!", "Salve, {user}! Já pegou sua água ou café pra acompanhar a live?", "Bem-vindo(a), {user}! A energia aqui acabou de subir!", "Olha quem chegou pra somar: {user}!", "Olá, {user}! Sinta-se totalmente à vontade!", "Oi, {user}! Que bom que o algoritmo te trouxe aqui!", "Seja bem-vindo(a), {user}! Espero te ver mais vezes!", "E aí, {user}! Bora interagir no chat!", "Fala, {user}! Chega mais!", "Salve, {user}! Obrigado(a) por prestigiar!", "Bem-vindo(a), {user}! Aqui é só conversa boa!", "Oi, {user}! Fico feliz demais com sua chegada!", "Olá, {user}! Seja muito bem-vindo(a) ao canal!", "Opa, {user}! Que surpresa boa!", "Bem-vindo(a), {user}! Fica mais um pouquinho com a gente!", "Salve, {user}! Manda um emoji favorito no chat!", "Oi, {user}! A live ficou mais completa agora!", "Seja bem-vindo(a), {user}! Tudo de bom pra você!", "Fala, {user}! Se acomoda aí e aproveita!", "Olá, {user}! Vamos juntos fazer uma ótima live!", "E aí, {user}! Feliz em te receber!", "Bem-vindo(a), {user}! Aproveite a conversa!", "Oi, {user}! Obrigado por dedicar um tempinho à live!", "Salve, {user}! Você é muito bem-vindo(a) aqui!", "Olha só, {user} chegou! Manda um salve, galera!", "Olá, {user}! Que a live deixe seu dia mais leve!", "Bem-vindo(a), {user}! Sempre bom ter gente boa aqui!", "Fala, {user}! Já chegou chegando!", "Oi, {user}! Bem-vindo(a) à transmissão ao vivo!", "Salve, {user}! Aproveita muito!", "Seja muito bem-vindo(a), {user}! É ótimo ter você aqui!"];
-    const STORAGE_KEY = "lumia_legenda_traducao_v2";
+    const STORAGE_KEY = "lumia_legenda_traducao_v3";
 
     let lastGreetingIdx = -1;
     function nextGreeting(user) {
@@ -356,8 +411,6 @@
 
     const panels = [document.getElementById("chatPanel"), document.getElementById("micPanel")];
     const tints = [document.getElementById("chatBgTint"), document.getElementById("micBgTint")];
-    const bgImgs = [document.getElementById("chatBgImg"), document.getElementById("micBgImg")];
-    const bgVideos = [document.getElementById("chatBgVideo"), document.getElementById("micBgVideo")];
 
     const toggleControls = document.getElementById("toggleControls");
     const controlsPanel = document.getElementById("controlsPanel");
@@ -372,15 +425,6 @@
     const bgOpacityVal = document.getElementById("bgOpacityVal");
     const pageTransparentToggle = document.getElementById("pageTransparentToggle");
 
-    const bgMediaFile = document.getElementById("bgMediaFile");
-    const bgMediaUrl = document.getElementById("bgMediaUrl");
-    const bgMediaScale = document.getElementById("bgMediaScale");
-    const bgMediaScaleVal = document.getElementById("bgMediaScaleVal");
-    const bgMediaFit = document.getElementById("bgMediaFit");
-    const bgMediaOpacity = document.getElementById("bgMediaOpacity");
-    const bgMediaOpacityVal = document.getElementById("bgMediaOpacityVal");
-    const btnClearMedia = document.getElementById("btnClearMedia");
-
     const btnResetVisual = document.getElementById("btnResetVisual");
     const micLangSelect = document.getElementById("micLangSelect");
     const autoMicToggle = document.getElementById("autoMicToggle");
@@ -388,7 +432,57 @@
     const wsUrlInput = document.getElementById("wsUrl");
     const ttsEnabled = document.getElementById("ttsEnabled");
 
-    let currentObjectUrl = "";
+    // 3 slots independentes de mídia: Tela Toda, Chat e Microfone
+    const mediaSlots = {
+      full: {
+        img: document.getElementById("fullBgImg"),
+        video: document.getElementById("fullBgVideo"),
+        file: document.getElementById("fullMediaFile"),
+        url: document.getElementById("fullMediaUrl"),
+        scale: document.getElementById("fullMediaScale"),
+        scaleVal: document.getElementById("fullMediaScaleVal"),
+        fit: document.getElementById("fullMediaFit"),
+        opacity: document.getElementById("fullMediaOpacity"),
+        opacityVal: document.getElementById("fullMediaOpacityVal"),
+        sound: document.getElementById("fullMediaSound"),
+        vol: document.getElementById("fullMediaVol"),
+        volVal: document.getElementById("fullMediaVolVal"),
+        clearBtn: document.getElementById("btnClearFullMedia"),
+        objectUrl: ""
+      },
+      chat: {
+        img: document.getElementById("chatBgImg"),
+        video: document.getElementById("chatBgVideo"),
+        file: document.getElementById("chatMediaFile"),
+        url: document.getElementById("chatMediaUrl"),
+        scale: document.getElementById("chatMediaScale"),
+        scaleVal: document.getElementById("chatMediaScaleVal"),
+        fit: document.getElementById("chatMediaFit"),
+        opacity: document.getElementById("chatMediaOpacity"),
+        opacityVal: document.getElementById("chatMediaOpacityVal"),
+        sound: document.getElementById("chatMediaSound"),
+        vol: document.getElementById("chatMediaVol"),
+        volVal: document.getElementById("chatMediaVolVal"),
+        clearBtn: document.getElementById("btnClearChatMedia"),
+        objectUrl: ""
+      },
+      mic: {
+        img: document.getElementById("micBgImg"),
+        video: document.getElementById("micBgVideo"),
+        file: document.getElementById("micMediaFile"),
+        url: document.getElementById("micMediaUrl"),
+        scale: document.getElementById("micMediaScale"),
+        scaleVal: document.getElementById("micMediaScaleVal"),
+        fit: document.getElementById("micMediaFit"),
+        opacity: document.getElementById("micMediaOpacity"),
+        opacityVal: document.getElementById("micMediaOpacityVal"),
+        sound: document.getElementById("micMediaSound"),
+        vol: document.getElementById("micMediaVol"),
+        volVal: document.getElementById("micMediaVolVal"),
+        clearBtn: document.getElementById("btnClearMicMedia"),
+        objectUrl: ""
+      }
+    };
 
     const FONT_MAP = {
       segoe: '"Segoe UI", system-ui, -apple-system, sans-serif',
@@ -433,85 +527,135 @@
       return /\.(mp4|webm|ogg|mov)(\?|$)/i.test(url || "");
     }
 
-    function setBgMediaSource(src, forceType = "") {
-      bgImgs.forEach(img => { img.style.display = "none"; img.removeAttribute("src"); });
-      bgVideos.forEach(v => { v.style.display = "none"; v.pause(); v.removeAttribute("src"); v.load(); });
+    function applySlotStyle(slot) {
+      const scalePct = Math.max(50, Math.min(250, Number(slot.scale.value) || 100));
+      const scaleVal = (scalePct / 100).toFixed(2);
+      const fit = slot.fit.value || "cover";
+      const opPct = Math.max(0, Math.min(100, Number(slot.opacity.value) ?? 100));
+      const volPct = Math.max(0, Math.min(100, Number(slot.vol.value) ?? 80));
+
+      slot.scaleVal.textContent = `${scalePct}%`;
+      slot.opacityVal.textContent = `${opPct}%`;
+      slot.volVal.textContent = `${volPct}%`;
+
+      [slot.img, slot.video].forEach(el => {
+        el.style.objectFit = fit;
+        el.style.opacity = (opPct / 100).toFixed(2);
+        el.style.transform = `translate(-50%, -50%) scale(${scaleVal})`;
+      });
+
+      slot.video.muted = !slot.sound.checked;
+      slot.video.volume = volPct / 100;
+      if (slot.video.style.display === "block") {
+        slot.video.play().catch(() => {});
+      }
+    }
+
+    function setSlotMedia(slot, src, forceType = "") {
+      slot.img.style.display = "none";
+      slot.img.removeAttribute("src");
+      slot.video.style.display = "none";
+      slot.video.pause();
+      slot.video.removeAttribute("src");
+      slot.video.load();
       if (!src) return;
 
       const useVideo = forceType === "video" || (forceType !== "image" && isVideoUrl(src));
       if (useVideo) {
-        bgVideos.forEach(v => {
-          v.src = src;
-          v.style.display = "block";
-          v.play().catch(() => {});
+        slot.video.src = src;
+        slot.video.style.display = "block";
+        slot.video.muted = !slot.sound.checked;
+        slot.video.volume = (Number(slot.vol.value) ?? 80) / 100;
+        slot.video.play().catch(() => {
+          // Fallback caso autoplay com som seja bloqueado antes do clique
+          slot.video.muted = true;
+          slot.video.play().catch(() => {});
         });
       } else {
-        bgImgs.forEach(img => {
-          img.src = src;
-          img.style.display = "block";
-        });
+        slot.img.src = src;
+        slot.img.style.display = "block";
       }
-      applyBgMediaStyle();
+      applySlotStyle(slot);
     }
 
-    function applyBgMediaStyle() {
-      const scalePct = Math.max(50, Math.min(250, Number(bgMediaScale.value) || 100));
-      const scaleVal = (scalePct / 100).toFixed(2);
-      const fit = bgMediaFit.value || "cover";
-      const op = Math.max(0, Math.min(100, Number(bgMediaOpacity.value) || 45)) / 100;
-
-      bgMediaScaleVal.textContent = `${scalePct}%`;
-      bgMediaOpacityVal.textContent = `${Math.round(op * 100)}%`;
-
-      [...bgImgs, ...bgVideos].forEach(el => {
-        el.style.objectFit = fit;
-        el.style.opacity = op.toFixed(2);
-        el.style.transform = `translate(-50%, -50%) scale(${scaleVal})`;
+    Object.entries(mediaSlots).forEach(([key, slot]) => {
+      slot.file.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (slot.objectUrl) {
+          try { URL.revokeObjectURL(slot.objectUrl); } catch {}
+        }
+        slot.objectUrl = URL.createObjectURL(file);
+        slot.url.value = "";
+        const type = file.type.startsWith("video/") ? "video" : "image";
+        setSlotMedia(slot, slot.objectUrl, type);
+        showFeedback(`Mídia carregada (${key.toUpperCase()})`);
       });
+
+      slot.url.addEventListener("change", () => {
+        setSlotMedia(slot, slot.url.value.trim());
+        applyAppearance(true);
+      });
+
+      slot.clearBtn.addEventListener("click", () => {
+        if (slot.objectUrl) {
+          try { URL.revokeObjectURL(slot.objectUrl); } catch {}
+          slot.objectUrl = "";
+        }
+        slot.file.value = "";
+        slot.url.value = "";
+        setSlotMedia(slot, "");
+        applyAppearance(false);
+        showFeedback(`Mídia removida (${key.toUpperCase()})`);
+      });
+
+      [slot.scale, slot.fit, slot.opacity, slot.sound, slot.vol].forEach(el => {
+        el.addEventListener("input", () => { applySlotStyle(slot); saveSettings(); });
+        el.addEventListener("change", () => { applySlotStyle(slot); saveSettings(); });
+      });
+    });
+
+    function saveSettings() {
+      try {
+        const mediaState = {};
+        Object.entries(mediaSlots).forEach(([k, s]) => {
+          mediaState[k] = {
+            url: s.url.value.trim(),
+            scale: Number(s.scale.value) || 100,
+            fit: s.fit.value || "cover",
+            opacity: Number(s.opacity.value) ?? 100,
+            sound: Boolean(s.sound.checked),
+            vol: Number(s.vol.value) ?? 80
+          };
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          colorKey: fontColorSelect.value,
+          fontKey: fontFamilySelect.value,
+          sizePx: Number(fontSizeRange.value) || 18,
+          bgMode: bgColorSelect.value,
+          opacity: Number(bgOpacityRange.value) ?? 45,
+          pageTransparent: Boolean(pageTransparentToggle.checked),
+          media: mediaState,
+          micLang: micLangSelect.value,
+          autoMic: Boolean(autoMicToggle.checked),
+          showMember: Boolean(showMemberJoin.checked),
+          wsUrl: wsUrlInput.value,
+          tts: Boolean(ttsEnabled.checked)
+        }));
+      } catch {}
     }
-
-    bgMediaFile.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      if (currentObjectUrl) {
-        try { URL.revokeObjectURL(currentObjectUrl); } catch {}
-      }
-      currentObjectUrl = URL.createObjectURL(file);
-      bgMediaUrl.value = "";
-      const type = file.type.startsWith("video/") ? "video" : "image";
-      setBgMediaSource(currentObjectUrl, type);
-      showFeedback(type === "video" ? "Vídeo carregado!" : "Imagem carregada!");
-    });
-
-    bgMediaUrl.addEventListener("change", () => {
-      const url = bgMediaUrl.value.trim();
-      setBgMediaSource(url);
-      applyAppearance(true);
-    });
-
-    btnClearMedia.addEventListener("click", () => {
-      if (currentObjectUrl) {
-        try { URL.revokeObjectURL(currentObjectUrl); } catch {}
-        currentObjectUrl = "";
-      }
-      bgMediaFile.value = "";
-      bgMediaUrl.value = "";
-      setBgMediaSource("");
-      applyAppearance(false);
-      showFeedback("Mídia removida");
-    });
 
     function applyAppearance(notify = false) {
       let colorKey = fontColorSelect.value || "white";
       const fontKey = fontFamilySelect.value || "segoe";
       const sizePx = Math.max(12, Math.min(34, Number(fontSizeRange.value) || 18));
       const bgMode = bgColorSelect.value || "black";
-      const opacity = Math.max(0, Math.min(100, Number(bgOpacityRange.value) || 85));
+      const opacity = Math.max(0, Math.min(100, Number(bgOpacityRange.value) ?? 45));
 
       let warnMsg = "";
-      if (bgMode === "black" && opacity > 40 && colorKey === "black") {
+      if (bgMode === "black" && opacity > 55 && colorKey === "black") {
         colorKey = "white"; fontColorSelect.value = "white"; warnMsg = "Texto ajustado para branco.";
-      } else if (bgMode === "white" && opacity > 40 && colorKey === "white") {
+      } else if (bgMode === "white" && opacity > 55 && colorKey === "white") {
         colorKey = "black"; fontColorSelect.value = "black"; warnMsg = "Texto ajustado para preto.";
       } else if (bgMode === "transparent" && opacity === 0 && colorKey === "black") {
         colorKey = "white"; fontColorSelect.value = "white"; warnMsg = "Texto ajustado para branco.";
@@ -546,34 +690,17 @@
       panels.forEach((panel, i) => {
         const tint = tints[i];
         if (bgMode === "transparent") {
-          panel.style.backgroundColor = "transparent";
-          panel.style.borderColor = "rgba(255, 255, 255, 0.16)";
+          panel.style.borderColor = "rgba(255, 255, 255, 0.18)";
           if (tint) tint.style.backgroundColor = "transparent";
         } else {
           const rgb = bgMode === "white" ? "248, 250, 252" : "12, 14, 22";
-          panel.style.backgroundColor = "transparent";
           panel.style.borderColor = bgMode === "white" ? "rgba(15, 23, 42, 0.25)" : "rgba(255, 255, 255, 0.24)";
           if (tint) tint.style.backgroundColor = `rgba(${rgb}, ${(opacity / 100).toFixed(2)})`;
         }
       });
 
-      applyBgMediaStyle();
-
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          colorKey, fontKey, sizePx, bgMode, opacity,
-          pageTransparent: Boolean(pageTransparentToggle.checked),
-          bgMediaUrl: bgMediaUrl.value.trim(),
-          bgMediaScale: Number(bgMediaScale.value) || 100,
-          bgMediaFit: bgMediaFit.value,
-          bgMediaOpacity: Number(bgMediaOpacity.value) || 45,
-          micLang: micLangSelect.value,
-          autoMic: Boolean(autoMicToggle.checked),
-          showMember: Boolean(showMemberJoin.checked),
-          wsUrl: wsUrlInput.value,
-          tts: Boolean(ttsEnabled.checked)
-        }));
-      } catch {}
+      Object.values(mediaSlots).forEach(applySlotStyle);
+      saveSettings();
 
       if (warnMsg) showFeedback(warnMsg, true);
       else if (notify) showFeedback("Configuração aplicada");
@@ -590,12 +717,20 @@
         if (s.bgMode) bgColorSelect.value = s.bgMode;
         if (s.opacity !== undefined) bgOpacityRange.value = s.opacity;
         if (s.pageTransparent !== undefined) pageTransparentToggle.checked = Boolean(s.pageTransparent);
-        if (s.bgMediaScale !== undefined) bgMediaScale.value = s.bgMediaScale;
-        if (s.bgMediaFit) bgMediaFit.value = s.bgMediaFit;
-        if (s.bgMediaOpacity !== undefined) bgMediaOpacity.value = s.bgMediaOpacity;
-        if (s.bgMediaUrl) {
-          bgMediaUrl.value = s.bgMediaUrl;
-          setBgMediaSource(s.bgMediaUrl);
+        if (s.media) {
+          Object.entries(s.media).forEach(([k, m]) => {
+            const slot = mediaSlots[k];
+            if (!slot || !m) return;
+            if (m.scale !== undefined) slot.scale.value = m.scale;
+            if (m.fit) slot.fit.value = m.fit;
+            if (m.opacity !== undefined) slot.opacity.value = m.opacity;
+            if (m.sound !== undefined) slot.sound.checked = Boolean(m.sound);
+            if (m.vol !== undefined) slot.vol.value = m.vol;
+            if (m.url) {
+              slot.url.value = m.url;
+              setSlotMedia(slot, m.url);
+            }
+          });
         }
         if (s.micLang) micLangSelect.value = s.micLang;
         if (s.autoMic !== undefined) autoMicToggle.checked = Boolean(s.autoMic);
@@ -608,9 +743,17 @@
     btnResetVisual.addEventListener("click", () => {
       fontColorSelect.value = "white"; fontFamilySelect.value = "segoe";
       fontSizeRange.value = "18"; bgColorSelect.value = "black";
-      bgOpacityRange.value = "85"; pageTransparentToggle.checked = false;
-      bgMediaScale.value = "100"; bgMediaFit.value = "cover"; bgMediaOpacity.value = "45";
-      bgMediaUrl.value = ""; bgMediaFile.value = ""; setBgMediaSource("");
+      bgOpacityRange.value = "45"; pageTransparentToggle.checked = false;
+      Object.values(mediaSlots).forEach(slot => {
+        if (slot.objectUrl) {
+          try { URL.revokeObjectURL(slot.objectUrl); } catch {}
+          slot.objectUrl = "";
+        }
+        slot.scale.value = "100"; slot.fit.value = "cover"; slot.opacity.value = "100";
+        slot.sound.checked = true; slot.vol.value = "80";
+        slot.url.value = ""; slot.file.value = "";
+        setSlotMedia(slot, "");
+      });
       try { localStorage.removeItem(STORAGE_KEY); } catch {}
       applyAppearance(false);
       showFeedback("Visual restaurado!");
@@ -619,7 +762,6 @@
     [
       fontColorSelect, fontFamilySelect, fontSizeRange,
       bgColorSelect, bgOpacityRange, pageTransparentToggle,
-      bgMediaScale, bgMediaFit, bgMediaOpacity,
       autoMicToggle, showMemberJoin, wsUrlInput, ttsEnabled
     ].forEach(el => {
       el.addEventListener("input", () => applyAppearance(true));
@@ -650,6 +792,27 @@
     const tr1 = document.getElementById("tr1");
     const tr2 = document.getElementById("tr2");
     const tr3 = document.getElementById("tr3");
+    const extraMicRow = document.getElementById("extraMicRow");
+    const flagExtra = document.getElementById("flagExtra");
+    const trExtra = document.getElementById("trExtra");
+
+    // Guarda a última língua estrangeira diferente de PT/EN/ES/JA que alguém falou no chat
+    let lastExtraChatLang = "";
+    let lastMicSpokenText = "";
+
+    function normalizeLangCode(code) {
+      if (!code) return "";
+      const c = String(code).toLowerCase().trim();
+      if (c.startsWith("zh")) return "zh-CN";
+      return c.split("-")[0];
+    }
+
+    function shortFlagLabel(code) {
+      const norm = normalizeLangCode(code);
+      if (norm === "zh-CN") return "ZH";
+      if (norm === "ja") return "JP";
+      return norm.toUpperCase().slice(0, 4);
+    }
 
     function getInitials(name = "?") {
       const clean = String(name).trim();
@@ -788,9 +951,21 @@
         renderAvatar(chatAvatar, user, avatarUrl);
         const ptRes = await translateText(comment.trim(), "pt", "auto");
         const lang = (ptRes.detectedLang || "auto").toLowerCase();
-        const langUpper = lang.toUpperCase();
+        const normLang = normalizeLangCode(lang);
+        const langUpper = shortFlagLabel(lang);
         const origEl = document.getElementById("chatOriginal");
         const transEl = document.getElementById("chatTranslated");
+
+        // Se a pessoa falar uma língua que não é PT/EN/ES/JA (ex: chinês, russo, coreano, árabe...),
+        // o painel do microfone adiciona essa língua como 4ª tradução automaticamente!
+        const baseMicLangs = ["pt", "en", "es", "ja"];
+        if (normLang && normLang !== "auto" && !baseMicLangs.includes(normLang)) {
+          lastExtraChatLang = normLang;
+          flagExtra.textContent = shortFlagLabel(normLang);
+          if (lastMicSpokenText) {
+            updateMySubtitle(lastMicSpokenText);
+          }
+        }
 
         if (lang.startsWith("pt")) {
           chatLangBadge.textContent = "PT";
@@ -901,15 +1076,29 @@
 
     async function updateMySubtitle(textSpoken) {
       if (!textSpoken || !textSpoken.trim()) return;
+      lastMicSpokenText = textSpoken;
       document.getElementById("micPt").textContent = textSpoken;
       const src = micLangSelect.value.split("-")[0];
       const targets = getTargetLanguagesForMic(micLangSelect.value);
-      const [r1, r2, r3] = await Promise.all(
-        targets.map(t => translateText(textSpoken, t.code, src))
-      );
-      tr1.textContent = r1.translated;
-      tr2.textContent = r2.translated;
-      tr3.textContent = r3.translated;
+      const jobs = targets.map(t => translateText(textSpoken, t.code, src));
+
+      const includeExtra = Boolean(lastExtraChatLang) && !targets.some(t => normalizeLangCode(t.code) === normalizeLangCode(lastExtraChatLang)) && normalizeLangCode(lastExtraChatLang) !== src;
+      if (includeExtra) {
+        jobs.push(translateText(textSpoken, lastExtraChatLang, src));
+      }
+
+      const results = await Promise.all(jobs);
+      tr1.textContent = results[0].translated;
+      tr2.textContent = results[1].translated;
+      tr3.textContent = results[2].translated;
+
+      if (includeExtra && results[3]) {
+        flagExtra.textContent = shortFlagLabel(lastExtraChatLang);
+        trExtra.textContent = results[3].translated;
+        extraMicRow.style.display = "flex";
+      } else {
+        extraMicRow.style.display = "none";
+      }
       applyAppearance(false);
     }
 
@@ -1013,10 +1202,10 @@
     }
 
     const sampleChats = [
-      { user: "Mike_USA", msg: "Hello from New York! I love your live!", avatar: "" },
-      { user: "Yuki_JP", msg: "こんにちは！とても楽しい配信ですね！", avatar: "" },
       { user: "Mei_CN", msg: "你好！你的直播非常有趣！", avatar: "" },
-      { user: "Ana_BR", msg: "Boa noite, pessoal! Tudo certo por aí?", avatar: "" }
+      { user: "Ivan_RU", msg: "Привет! Очень крутой стрим!", avatar: "" },
+      { user: "Mike_USA", msg: "Hello from New York! I love your live!", avatar: "" },
+      { user: "Yuki_JP", msg: "こんにちは！とても楽しい配信ですね！", avatar: "" }
     ];
     let sampleIdx = 0;
 
