@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Legenda Bilíngue v25 - TikFinity Live</title>
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Legenda Bilíngue v69 - TikFinity Live</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -40,15 +41,27 @@
     }
 
     .overlay-wrapper {
+      position: fixed;
+      inset: 0;
       width: 100%;
-      min-height: 33vh;
-      max-height: 98vh;
+      height: 100vh;
+      min-height: 100vh;
+      max-height: 100vh;
       display: flex;
       flex-direction: column;
       gap: 8px;
       padding: 10px 12px;
-      position: relative;
+      overflow-y: auto;
+      transform: none;
       z-index: 2;
+    }
+    body.layout-full .overlay-wrapper {
+      position: fixed;
+      inset: 0;
+      height: 100vh;
+      min-height: 100vh;
+      max-height: 100vh;
+      overflow-y: auto;
     }
 
     .panel {
@@ -60,8 +73,12 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
+      width: 100%;
+      min-width: 100%;
       height: auto;
-      overflow: hidden;
+      min-height: fit-content;
+      flex-shrink: 0;
+      overflow: visible;
       word-wrap: break-word;
       overflow-wrap: anywhere;
     }
@@ -172,6 +189,29 @@
     .tr-flag.music-lang {
       background: rgba(56, 189, 248, 0.35);
       color: #e0f2fe;
+    }
+    @keyframes swapPulse {
+      0%, 100% {
+        background: #f59e0b;
+        color: #090d16;
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.85);
+      }
+      50% {
+        background: #ec4899;
+        color: #ffffff;
+        box-shadow: 0 0 12px 3px rgba(236, 72, 153, 0.9);
+      }
+    }
+    .tr-flag.swap-active {
+      animation: swapPulse 1.05s ease-in-out infinite;
+      border: 1px solid #fef08a;
+      font-weight: 900;
+    }
+    .tr-line.swap-row-active {
+      background: rgba(245, 158, 11, 0.14);
+      border-radius: 6px;
+      padding: 2px 6px;
+      border-left: 3px solid #f59e0b;
     }
 
     .controls-toggle {
@@ -293,14 +333,206 @@
       border-radius: 6px; padding: 5px 6px; font-size: 10px; width: 100%;
       resize: vertical; min-height: 54px;
     }
+
+
+    /* MODO KARAOKÊ NO PAINEL SUPERIOR (CHAT) COM SUBLINHADO CONFORME A MÚSICA TOCA */
+    body.karaoke-mode #chatPanel {
+      border-color: rgba(250, 204, 21, 0.85);
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.30);
+    }
+    body.karaoke-mode #chatTranslated {
+      -webkit-text-stroke: 2px #0f172a;
+      paint-order: stroke fill;
+      text-shadow:
+        -2px -2px 0 #000,
+         2px -2px 0 #000,
+        -2px  2px 0 #000,
+         2px  2px 0 #000,
+         0px  0px 14px rgba(250, 204, 21, 0.85);
+      color: #fde047 !important;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      text-align: center;
+      position: relative;
+      display: inline-block;
+      width: 100%;
+    }
+    .karaoke-line-wrap {
+      position: relative;
+      display: inline-block;
+      padding-bottom: 2px;
+    }
+    .karaoke-word {
+      display: inline-block;
+      position: relative;
+      padding: 0 2px;
+      transition: color 0.14s ease, transform 0.14s ease;
+    }
+    .karaoke-word::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 2px;
+      transform: scaleX(0);
+      transform-origin: left center;
+      background: #fde047;
+      opacity: 0;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+    .karaoke-word.sung {
+      color: #fef08a;
+    }
+    .karaoke-word.active {
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+    .karaoke-word.active::after {
+      transform: scaleX(1);
+      opacity: 0.95;
+    }
+    body.karaoke-mode #micPanel {
+      border-color: rgba(167, 139, 250, 0.5) !important;
+      box-shadow: none !important;
+    }
+    body.karaoke-mode .mic-pt {
+      -webkit-text-stroke: 0 !important;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85) !important;
+      color: #ffffff !important;
+      text-align: left !important;
+      font-weight: 700 !important;
+    }
+
+    /* MODO KARAOKÊ BASE */
+    body.karaoke-mode .mic-pt {
+      -webkit-text-stroke: 2px #0f172a;
+      paint-order: stroke fill;
+      text-shadow:
+        -2px -2px 0 #000,
+         2px -2px 0 #000,
+        -2px  2px 0 #000,
+         2px  2px 0 #000,
+         0px  0px 14px rgba(250, 204, 21, 0.85);
+      color: #fde047 !important;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+    body.karaoke-mode #micPanel {
+      border-color: rgba(250, 204, 21, 0.75);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.28);
+    }
+    .btn.karaoke-on {
+      background: #eab308;
+      color: #0f172a;
+      font-weight: 800;
+    }
+
+    .music-player-panel {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      border-left: 4px solid #facc15;
+    }
+    .music-player-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fde047;
+    }
+    .music-player-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .music-seek-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 180px;
+    }
+    .music-seek-wrap input[type="range"] {
+      flex: 1;
+      accent-color: #facc15;
+      cursor: pointer;
+    }
+    .music-time-tag {
+      font-size: 11px;
+      color: #e2e8f0;
+      min-width: 78px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .music-speed-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .music-speed-tag {
+      font-size: 11px;
+      color: #7dd3fc;
+      font-weight: 700;
+      min-width: 40px;
+      text-align: center;
+    }
+
+
+    .yt-cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      color: #fde047;
+      margin-left: 6px;
+    }
+    #ytHiddenHost {
+      position: fixed;
+      width: 16px;
+      height: 16px;
+      left: 0;
+      bottom: 0;
+      opacity: 0.01;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .yt-url-row {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .yt-url-row input[type="text"] {
+      flex: 1;
+      width: auto !important;
+      min-width: 0;
+    }
+
+
+    .user-avatar-wrap.cover-square {
+      width: 112px;
+      height: 112px;
+      min-width: 112px;
+      border-radius: 12px;
+      border: 2px solid #facc15;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    }
+
   </style>
 </head>
 <body>
+  <div id="ytHiddenHost"><div id="ytPlayerMount"></div></div>
   <div class="full-bg-layer">
     <img class="full-bg-media" id="fullBgImg" alt="" />
     <video class="full-bg-media" id="fullBgVideo" autoplay loop playsinline></video>
   </div>
 
+  <div id="cmdToast" style="position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:2147483647;background:rgba(15,23,42,0.92);color:#fef08a;border:1px solid rgba(250,204,21,0.55);border-radius:999px;padding:4px 12px;font-size:11px;font-weight:700;display:none;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,0.45);"></div>
   <button class="controls-toggle" id="toggleControls" type="button" title="Clique ou pressione F2 para abrir configurações">⚙️ Controles (F2)</button>
 
   <div class="controls-panel" id="controlsPanel">
@@ -326,10 +558,17 @@
         <option value="trebuchet">Trebuchet MS (Cinema)</option>
       </select>
     </label>
-    <label>Tamanho da fonte:
+    <label>Sincronizar fonte (Chat + Mic): <input type="checkbox" id="syncFontSizeToggle" checked /></label>
+    <label id="chatFontSizeLabel">Fonte do Chat:
       <span style="display:flex;align-items:center;gap:4px;">
-        <input type="range" id="fontSizeRange" min="12" max="34" value="18" />
+        <input type="range" id="fontSizeRange" min="12" max="150" value="18" />
         <span class="val-tag" id="fontSizeVal">18px</span>
+      </span>
+    </label>
+    <label id="micFontSizeLabel">Fonte do Microfone:
+      <span style="display:flex;align-items:center;gap:4px;">
+        <input type="range" id="micFontSizeRange" min="12" max="150" value="18" />
+        <span class="val-tag" id="micFontSizeVal">18px</span>
       </span>
     </label>
     <label>Fundo do painel (cor):
@@ -392,7 +631,7 @@
         <span id="plCountLabel">Playlist: 0 / 50 músicas</span>
         <span id="plNowPlaying">Nenhuma</span>
       </div>
-      <label>Pasta de Playlist (músicas + legendas):
+      <label>Música + Legenda (pasta com áudio + .srt/.txt):
         <input type="file" id="musicFolderInput" webkitdirectory directory multiple />
       </label>
       <label>Músicas avulsas (até 50):
@@ -411,6 +650,16 @@
           <button class="mini-btn" id="btnNextLine" type="button">Linha ➡️</button>
         </span>
       </div>
+      <div class="lyric-line-bar">
+        <span id="lyricOffsetLabel">Ajuste tempo legenda: 0.0s</span>
+        <span style="display:flex;gap:3px;">
+          <button class="mini-btn" id="btnLyricBack1" type="button" title="Atrasar legenda 1s">-1.0s</button>
+          <button class="mini-btn" id="btnLyricBack05" type="button" title="Atrasar legenda 0.5s">-0.5s</button>
+          <button class="mini-btn" id="btnLyricReset0" type="button" title="Zerar ajuste">0s</button>
+          <button class="mini-btn" id="btnLyricFwd05" type="button" title="Adiantar legenda 0.5s">+0.5s</button>
+          <button class="mini-btn" id="btnLyricFwd1" type="button" title="Adiantar legenda 1s">+1.0s</button>
+        </span>
+      </div>
       <textarea id="lyricTextArea" placeholder="Letra ou .srt vinculada à música selecionada..."></textarea>
       <div class="btn-row">
         <button class="btn secondary" id="btnPrevTrack" type="button">⏮️</button>
@@ -419,11 +668,43 @@
         <button class="btn secondary" id="btnApplyLyric" type="button">Salvar &amp; Traduzir</button>
       </div>
       <div class="btn-row">
+        <button class="btn secondary" id="btnKaraokeMode" type="button">🎤 Karaokê: OFF</button>
         <button class="btn secondary" id="btnAutoLyricCycle" type="button">🔄 Auto-Legenda: OFF</button>
         <button class="btn secondary" id="btnClearPlaylist" type="button">Limpar</button>
       </div>
       <div class="playlist-list" id="playlistList"></div>
     </div>
+
+    <div class="section-label">Playlist de URL (YouTube / YouTube Music)</div>
+    <div class="playlist-box" id="ytPlaylistBox">
+      <div class="playlist-meta">
+        <span id="ytPlCountLabel">URLs: 0 / 50 músicas</span>
+        <span id="ytPlNowPlaying">Nenhuma</span>
+      </div>
+      <label>Tamanho da capa (URL/Chat):
+        <span style="display:flex;align-items:center;gap:4px;">
+          <input type="range" id="ytCoverSizeRange" min="28" max="220" value="112" />
+          <span class="val-tag" id="ytCoverSizeVal">112px</span>
+        </span>
+      </label>
+      <div class="yt-url-row">
+        <input type="text" id="ytSingleUrlInput" placeholder="Cole 1 URL do YouTube / Music..." />
+        <button class="mini-btn" id="btnYtAddSingle" type="button" title="Adicionar uma URL avulsa">+ Adicionar</button>
+      </div>
+      <textarea id="ytBulkTextInput" placeholder="Cole aqui um texto do Bloco de Notas / Word com várias URLs do YouTube Music (uma por linha ou misturadas no texto)..."></textarea>
+      <div class="btn-row">
+        <button class="btn" id="btnYtAddBulk" type="button">📥 Ler URLs do Texto</button>
+        <button class="btn secondary" id="btnYtClear" type="button">Limpar URLs</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn secondary" id="btnYtPrev" type="button">⏮️</button>
+        <button class="btn" id="btnYtPlayPause" type="button">▶️ Tocar</button>
+        <button class="btn secondary" id="btnYtNext" type="button">⏭️</button>
+        <button class="btn secondary" id="btnYtOpenExternal" type="button" title="Abrir faixa atual no YouTube / Music">↗️ YT</button>
+      </div>
+      <div class="playlist-list" id="ytPlaylistList"></div>
+    </div>
+
 
     <div class="btn-row">
       <button class="btn secondary" id="btnResetVisual" type="button">Resetar Tudo Visual</button>
@@ -445,23 +726,7 @@
         <option value="ar-SA">Árabe (AR)</option>
       </select>
     </label>
-    <label>5ª língua — texto ("trocar para texto italiano"):
-      <select id="fifthLangSelect">
-        <option value="">Nenhuma (aguardando voz)</option>
-        <option value="fr">Francês (FR)</option>
-        <option value="de">Alemão (DE)</option>
-        <option value="it">Italiano (IT)</option>
-        <option value="ko">Coreano (KO)</option>
-        <option value="ru">Russo (RU)</option>
-        <option value="zh-CN">Chinês (ZH)</option>
-        <option value="ar">Árabe (AR)</option>
-        <option value="ja">Japonês (JP)</option>
-        <option value="en">Inglês (EN)</option>
-        <option value="es">Espanhol (ES)</option>
-        <option value="pt">Português (PT)</option>
-      </select>
-    </label>
-    <label>6ª linha — áudio do mic ("trocar para alemão"):
+    <label>Idioma do chat do usuário (legenda + voz / "trocar para alemão"):
       <select id="sixthAudioLangSelect">
         <option value="">Nenhuma (aguardando voz)</option>
         <option value="fr">Francês (FR)</option>
@@ -480,8 +745,7 @@
     <div class="media-block">
       <div class="media-block-title">🌐 Ligar / Desligar idiomas da fala</div>
       <label>4ª linha (idioma do chat): <input type="checkbox" id="toggleLang4" checked /></label>
-      <label>5ª linha (comando de voz): <input type="checkbox" id="toggleLang5" checked /></label>
-      <div class="section-label" style="margin-top:4px;padding-top:4px;">Outras línguas na fala</div>
+            <div class="section-label" style="margin-top:4px;padding-top:4px;">Outras línguas na fala</div>
       <label>Português (PT): <input type="checkbox" id="toggleExtra_pt" /></label>
       <label>Inglês (EN): <input type="checkbox" id="toggleExtra_en" checked /></label>
       <label>Espanhol (ES): <input type="checkbox" id="toggleExtra_es" checked /></label>
@@ -538,9 +802,40 @@
     </label>
     <label>Ler chat em voz alta: <input type="checkbox" id="ttsEnabled" checked /></label>
 
+    <label>Velocidade TTS Chat:
+      <span style="display:flex;align-items:center;gap:4px;">
+        <input type="range" id="ttsRateChat" min="0.7" max="1.5" step="0.05" value="1.03" />
+        <span class="val-tag" id="ttsRateChatVal">1.03x</span>
+      </span>
+    </label>
+    <label>Velocidade TTS Minha Fala:
+      <span style="display:flex;align-items:center;gap:4px;">
+        <input type="range" id="ttsRateMic" min="0.7" max="1.5" step="0.05" value="1.03" />
+        <span class="val-tag" id="ttsRateMicVal">1.03x</span>
+      </span>
+    </label>
+    <label>Velocidade TTS Troca / Estrangeiro:
+      <span style="display:flex;align-items:center;gap:4px;">
+        <input type="range" id="ttsRateSwap" min="0.7" max="1.5" step="0.05" value="0.95" />
+        <span class="val-tag" id="ttsRateSwapVal">0.95x</span>
+      </span>
+    </label>
+    <label>Reconexão automática WS: <input type="checkbox" id="wsAutoReconnect" checked /></label>
+    <div class="media-block">
+      <div class="media-block-title">🗣️ Diagnóstico de vozes nativas</div>
+      <div id="voiceDiagBox" style="font-size:10px;line-height:1.4;color:#cbd5e1;">Carregando vozes...</div>
+    </div>
+    <div class="media-block">
+      <div class="media-block-title">📖 Dicionário de gírias / termos da live (opcional)</div>
+      <textarea id="glossaryInput" placeholder="Um por linha: ex.
+bora lá => let's go
+valeu demais => thank you so much"></textarea>
+    </div>
     <div class="btn-row">
       <button class="btn" id="btnReconnect" type="button">Reconectar WS</button>
       <button class="btn secondary" id="btnMic" type="button">🎤 Ligar Mic</button>
+      <button class="btn secondary" id="btnMuteMic" type="button" title="Silencia/reativa a legenda e áudio da sua fala (voz: 'mutar microfone' / 'mute mic')">🔇 Mutar Mic</button>
+      <button class="btn danger" id="btnSkipTts" type="button" title="Atalho: F4">⏭️ Pular Voz</button>
     </div>
     <div class="btn-row">
       <button class="btn secondary" id="btnTestChat" type="button">Testar Chat</button>
@@ -550,6 +845,31 @@
   </div>
 
   <div class="overlay-wrapper">
+    <section class="panel music-player-panel" id="musicPlayerPanel">
+      <div class="panel-bg-tint" style="background-color:rgba(12,14,22,0.72);"></div>
+      <div class="panel-content">
+        <div class="music-player-top">
+          <span id="mpTrackTitle">🎵 Nenhuma música carregada</span>
+          <span class="badge" id="mpRateBadge">1.00x</span>
+        </div>
+        <div class="music-player-controls">
+          <button class="mini-btn" id="mpBtnPrev" type="button" title="Música anterior">⏮️</button>
+          <button class="mini-btn" id="mpBtnPlayPause" type="button" title="Tocar / Pausar">▶️ Tocar</button>
+          <button class="mini-btn" id="mpBtnNext" type="button" title="Próxima música">⏭️</button>
+          <div class="music-seek-wrap">
+            <span class="music-time-tag" id="mpTimeLabel">00:00 / 00:00</span>
+            <input type="range" id="mpSeekRange" min="0" max="1000" value="0" step="1" />
+          </div>
+          <div class="music-speed-wrap">
+            <button class="mini-btn" id="mpBtnSlower" type="button" title="Desacelerar música">-0.1x</button>
+            <span class="music-speed-tag" id="mpSpeedVal">1.0x</span>
+            <button class="mini-btn" id="mpBtnFaster" type="button" title="Acelerar música">+0.1x</button>
+            <button class="mini-btn" id="mpBtnRateReset" type="button" title="Velocidade normal">Reset</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="panel chat-panel" id="chatPanel">
       <img class="panel-bg-media" id="chatBgImg" alt="" />
       <video class="panel-bg-media" id="chatBgVideo" autoplay loop playsinline></video>
@@ -596,8 +916,7 @@
           <div class="tr-line"><span class="tr-flag" id="flag2">ES</span><span id="tr2">—</span></div>
           <div class="tr-line"><span class="tr-flag" id="flag3">JP</span><span id="tr3">—</span></div>
           <div class="tr-line extra-lang" id="extraMicRow" style="display:none;"><span class="tr-flag extra" id="flagExtra">CHAT</span><span id="trExtra">—</span></div>
-          <div class="tr-line extra-lang" id="fifthMicRow" style="display:none;"><span class="tr-flag fifth" id="flagFifth">FR</span><span id="trFifth">—</span></div>
-          <div class="tr-line extra-lang" id="sixthMicRow" style="display:none;"><span class="tr-flag sixth" id="flagSixth">DE</span><span id="trSixth">—</span></div>
+          <div class="tr-line extra-lang" id="sixthMicRow" style="display:none;"><span class="tr-flag sixth" id="flagSixth">CHAT</span><span id="trSixth">—</span></div>
           <div class="music-all-langs-grid" id="micExtraLangsGrid"></div>
           <div class="music-all-langs-grid" id="musicAllLangsGrid"></div>
         </div>
@@ -607,7 +926,7 @@
 
   <script>
     const GREETINGS_DB = ["Olá, {user}! Seja muito bem-vindo(a) à live!", "E aí, {user}! Que bom ter você aqui com a gente!", "Bem-vindo(a), {user}! Chega mais e aproveita a transmissão!", "Oi, {user}! Estava faltando você na nossa live!", "Salve, {user}! Puxa uma cadeira e fica à vontade!", "Que alegria ver você aqui, {user}!", "Fala, {user}! Tudo bem por aí? Bem-vindo(a)!", "Atenção, pessoal: {user} acabou de chegar!", "Seja super bem-vindo(a), {user}! Como está seu dia?", "Olha só quem chegou: {user}! Bem-vindo(a) à live!", "Oi, {user}! Muito obrigado(a) por aparecer por aqui!", "Salve salve, {user}! Energia boa com você na live!", "Bem-vindo(a) de volta ou primeira vez, {user}! Fica com a gente!", "Hey, {user}! Que bom que você veio prestigiar a live!", "Chegou o reforço! Bem-vindo(a), {user}!", "Oi, {user}! Sinta-se em casa aqui no chat!", "E aí, {user}! Preparado(a) para uma live incrível?", "Que presença ilustre! Bem-vindo(a), {user}!", "Olá, {user}! Manda um oi no chat pra gente te ver!", "Bem-vindo(a), {user}! Se quiser, diz de onde você está falando!", "Fala comigo, {user}! Seja muito bem-vindo(a)!", "A festa ficou melhor agora que {user} chegou!", "Oi, {user}! Valeu demais por colar na transmissão!", "Salve, {user}! Hoje a live está especial com você aqui!", "Que show ter você por aqui, {user}!", "Olá, {user}! Aproveita, curte e participa do chat!", "Bem-vindo(a), {user}! Espero que você se divirta muito hoje!", "Opa, {user}! Chegou na hora certa!", "Oi, {user}! Que bom ver seu nome aparecendo na tela!", "Seja bem-vindo(a), {user}! Qual a boa de hoje?", "E aí, {user}! Tamo junto na live!", "Olá, {user}! Sua companhia faz toda a diferença!", "Salve, {user}! Fica à vontade pra mandar sua mensagem!", "Bem-vindo(a), {user}! Que seu dia esteja sendo ótimo!", "Olha quem tá na área: {user}!", "Oi, {user}! Chegou trazendo boas vibrações!", "Que honra receber você aqui, {user}!", "Fala, {user}! Manda aquele salve no chat!", "Bem-vindo(a), {user}! A live é sua também!", "Olá, {user}! Espero que goste do conteúdo de hoje!", "Opa! Seja muito bem-vindo(a), {user}!", "Oi, {user}! Muito feliz de você ter entrado!", "Salve, {user}! Pronto(a) pra dar boas risadas hoje?", "Bem-vindo(a), {user}! Senta no sofá virtual e relaxa!", "Chegou bem na hora, {user}! Fica com a gente!", "Olá, {user}! Obrigado(a) por passar aqui na live!", "E aí, {user}! Que bom te encontrar por aqui!", "Bem-vindo(a), {user}! Se gostar, já deixa o seu apoio!", "Fala, {user}! Boa live pra você!", "Oi, {user}! Que legal você ter aparecido!", "Seja bem-vindo(a), {user}! O chat tá liberado!", "Salve, {user}! Como estão as coisas por aí?", "Olha só, {user} entrou na transmissão! Seja bem-vindo(a)!", "Olá, {user}! Fico muito feliz com a sua visita!", "Bem-vindo(a), {user}! Hoje tá animado aqui!", "Opa, {user}! Seja super bem-vindo(a) ao nosso cantinho!", "Oi, {user}! Pode chegar chegando!", "Fala, {user}! Valeu por entrar na live!", "Que maravilha ter você aqui, {user}!", "Olá, {user}! Conta pra gente como foi seu dia!", "Bem-vindo(a), {user}! Curte a live sem pressa!", "Salve, {user}! Vamos animar esse chat!", "E aí, {user}! Que visita boa!", "Oi, {user}! Seu apoio deixa a live mais feliz!", "Seja muito bem-vindo(a), {user}! Aproveita cada minuto!", "Opa! {user} acabou de entrar! Salve!", "Olá, {user}! Pode mandar perguntas ou mensagens no chat!", "Bem-vindo(a), {user}! Estamos muito felizes com sua presença!", "Fala, {user}! Que legal ter você na audiência!", "Oi, {user}! Tudo tranquilo por aí? Bem-vindo(a)!", "Salve, {user}! Já pegou sua água ou café pra acompanhar a live?", "Bem-vindo(a), {user}! A energia aqui acabou de subir!", "Olha quem chegou pra somar: {user}!", "Olá, {user}! Sinta-se totalmente à vontade!", "Oi, {user}! Que bom que o algoritmo te trouxe aqui!", "Seja bem-vindo(a), {user}! Espero te ver mais vezes!", "E aí, {user}! Bora interagir no chat!", "Fala, {user}! Chega mais!", "Salve, {user}! Obrigado(a) por prestigiar!", "Bem-vindo(a), {user}! Aqui é só conversa boa!", "Oi, {user}! Fico feliz demais com sua chegada!", "Olá, {user}! Seja muito bem-vindo(a) ao canal!", "Opa, {user}! Que surpresa boa!", "Bem-vindo(a), {user}! Fica mais um pouquinho com a gente!", "Salve, {user}! Manda um emoji favorito no chat!", "Oi, {user}! A live ficou mais completa agora!", "Seja bem-vindo(a), {user}! Tudo de bom pra você!", "Fala, {user}! Se acomoda aí e aproveita!", "Olá, {user}! Vamos juntos fazer uma ótima live!", "E aí, {user}! Feliz em te receber!", "Bem-vindo(a), {user}! Aproveite a conversa!", "Oi, {user}! Obrigado por dedicar um tempinho à live!", "Salve, {user}! Você é muito bem-vindo(a) aqui!", "Olha só, {user} chegou! Manda um salve, galera!", "Olá, {user}! Que a live deixe seu dia mais leve!", "Bem-vindo(a), {user}! Sempre bom ter gente boa aqui!", "Fala, {user}! Já chegou chegando!", "Oi, {user}! Bem-vindo(a) à transmissão ao vivo!", "Salve, {user}! Aproveita muito!", "Seja muito bem-vindo(a), {user}! É ótimo ter você aqui!"];
-    const STORAGE_KEY = "lumia_legenda_traducao_v25";
+    const STORAGE_KEY = "lumia_legenda_traducao_v69";
 
     let lastGreetingIdx = -1;
     function nextGreeting(user) {
@@ -626,8 +945,12 @@
 
     const fontColorSelect = document.getElementById("fontColorSelect");
     const fontFamilySelect = document.getElementById("fontFamilySelect");
+    const syncFontSizeToggle = document.getElementById("syncFontSizeToggle");
     const fontSizeRange = document.getElementById("fontSizeRange");
     const fontSizeVal = document.getElementById("fontSizeVal");
+    const micFontSizeRange = document.getElementById("micFontSizeRange");
+    const micFontSizeVal = document.getElementById("micFontSizeVal");
+    const micFontSizeLabel = document.getElementById("micFontSizeLabel");
     const bgColorSelect = document.getElementById("bgColorSelect");
     const bgOpacityRange = document.getElementById("bgOpacityRange");
     const bgOpacityVal = document.getElementById("bgOpacityVal");
@@ -635,7 +958,7 @@
 
     const btnResetVisual = document.getElementById("btnResetVisual");
     const micLangSelect = document.getElementById("micLangSelect");
-    const fifthLangSelect = document.getElementById("fifthLangSelect");
+    const fifthLangSelect = { value: "" };
     const sixthAudioLangSelect = document.getElementById("sixthAudioLangSelect");
     const autoMicToggle = document.getElementById("autoMicToggle");
     const showMemberJoin = document.getElementById("showMemberJoin");
@@ -649,7 +972,7 @@
     const myVoiceSelect = document.getElementById("myVoiceSelect");
     const speakMicNativeToggle = document.getElementById("speakMicNativeToggle");
     const fixedOutputLangSelect = document.getElementById("fixedOutputLangSelect");
-    const toggleLang5 = document.getElementById("toggleLang5");
+    const toggleLang5 = { checked: false, addEventListener: () => {} };
     const btnAllLangsOn = document.getElementById("btnAllLangsOn");
     const btnAllLangsOff = document.getElementById("btnAllLangsOff");
     const EXTRA_LANG_CODES = ["pt", "en", "es", "ja", "fr", "de", "it", "ko", "ru", "zh-CN", "ar"];
@@ -657,6 +980,50 @@
     EXTRA_LANG_CODES.forEach(code => {
       extraLangCheckboxes[code] = document.getElementById(`toggleExtra_${code}`);
     });
+
+    const wsDot = document.getElementById("wsDot");
+    const wsStatus = document.getElementById("wsStatus");
+    const voiceSelect = document.getElementById("voiceSelect");
+    const ttsRateChat = document.getElementById("ttsRateChat");
+    const ttsRateChatVal = document.getElementById("ttsRateChatVal");
+    const ttsRateMic = document.getElementById("ttsRateMic");
+    const ttsRateMicVal = document.getElementById("ttsRateMicVal");
+    const ttsRateSwap = document.getElementById("ttsRateSwap");
+    const ttsRateSwapVal = document.getElementById("ttsRateSwapVal");
+    const wsAutoReconnect = document.getElementById("wsAutoReconnect");
+    const voiceDiagBox = document.getElementById("voiceDiagBox");
+    const glossaryInput = document.getElementById("glossaryInput");
+    const btnSkipTts = document.getElementById("btnSkipTts");
+    const cmdToast = document.getElementById("cmdToast");
+    const btnReconnect = document.getElementById("btnReconnect");
+    const btnMic = document.getElementById("btnMic");
+    const btnMuteMic = document.getElementById("btnMuteMic");
+    let micMuted = false;
+    const btnTestChat = document.getElementById("btnTestChat");
+    const btnTestMember = document.getElementById("btnTestMember");
+    const btnTestMic = document.getElementById("btnTestMic");
+
+    const chatAvatar = document.getElementById("chatAvatar");
+    const chatLangBadge = document.getElementById("chatLangBadge");
+    const queueBadge = document.getElementById("queueBadge");
+    const chatExtrasList = document.getElementById("chatExtrasList");
+
+    const micStatusBadge = document.getElementById("micStatusBadge");
+    const flag1 = document.getElementById("flag1");
+    const flag2 = document.getElementById("flag2");
+    const flag3 = document.getElementById("flag3");
+    const tr1 = document.getElementById("tr1");
+    const tr2 = document.getElementById("tr2");
+    const tr3 = document.getElementById("tr3");
+    const extraMicRow = document.getElementById("extraMicRow");
+    const flagExtra = document.getElementById("flagExtra");
+    const trExtra = document.getElementById("trExtra");
+    const fifthMicRow = null;
+    const flagFifth = null;
+    const trFifth = null;
+    const sixthMicRow = document.getElementById("sixthMicRow");
+    const flagSixth = document.getElementById("flagSixth");
+    const trSixth = document.getElementById("trSixth");
 
     const mediaSlots = {
       full: {
@@ -724,6 +1091,14 @@
     function showFeedback(msg, isWarn = false) {
       cfgFeedback.textContent = msg;
       cfgFeedback.classList.toggle("warn", isWarn);
+      if (cmdToast && msg) {
+        cmdToast.textContent = msg;
+        cmdToast.style.color = isWarn ? "#fde047" : "#4ade80";
+        cmdToast.style.borderColor = isWarn ? "rgba(250,204,21,0.65)" : "rgba(74,222,128,0.65)";
+        cmdToast.style.display = "block";
+        clearTimeout(showFeedback._toastT);
+        showFeedback._toastT = setTimeout(() => { cmdToast.style.display = "none"; }, 2200);
+      }
       clearTimeout(showFeedback._t);
       showFeedback._t = setTimeout(() => { cfgFeedback.textContent = ""; }, 2200);
     }
@@ -743,6 +1118,15 @@
       if (e.key === "F2" || (e.ctrlKey && e.altKey && e.key.toLowerCase() === "c")) {
         e.preventDefault();
         toggleControlsPanel();
+      } else if (e.key === "F4") {
+        e.preventDefault();
+        skipCurrentTts();
+      } else if (e.altKey && e.key === "ArrowLeft" && playlist.length > 0) {
+        e.preventDefault();
+        playTrack(currentTrackIdx - 1);
+      } else if (e.altKey && e.key === "ArrowRight" && playlist.length > 0) {
+        e.preventDefault();
+        playTrack(currentTrackIdx + 1);
       } else if (e.key === "Escape" && controlsPanel.classList.contains("open")) {
         toggleControlsPanel(false);
       } else if (
@@ -862,7 +1246,9 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           colorKey: fontColorSelect.value,
           fontKey: fontFamilySelect.value,
+          syncFontSize: syncFontSizeToggle ? Boolean(syncFontSizeToggle.checked) : true,
           sizePx: Number(fontSizeRange.value) || 18,
+          micSizePx: Number(micFontSizeRange?.value) || Number(fontSizeRange.value) || 18,
           bgMode: bgColorSelect.value,
           opacity: Number(bgOpacityRange.value) ?? 45,
           pageTransparent: Boolean(pageTransparentToggle.checked),
@@ -880,6 +1266,11 @@
           myVoice: myVoiceSelect.value || "",
           speakMicNative: Boolean(speakMicNativeToggle.checked),
           fixedOutputLang: fixedOutputLangSelect.value || "",
+          ttsRateChat: Number(ttsRateChat.value) || 1.03,
+          ttsRateMic: Number(ttsRateMic.value) || 1.03,
+          ttsRateSwap: Number(ttsRateSwap.value) || 0.95,
+          wsAutoReconnect: Boolean(wsAutoReconnect.checked),
+          glossaryText: glossaryInput.value || "",
           langToggles: {
             l4: Boolean(toggleLang4.checked),
             l5: Boolean(toggleLang5.checked),
@@ -889,10 +1280,39 @@
       } catch {}
     }
 
+    let lastExtraChatLang = "";
+    let lastForeignChatUser = null; // { user, avatarUrl, lang }
+    let lastMicSpokenText = "";
+    let lastUserSpeechAt = 0;
+
+    function countActiveMicLanguages() {
+      let count = 0;
+      if (typeof EXTRA_LANG_CODES !== "undefined" && typeof extraLangCheckboxes !== "undefined") {
+        count += EXTRA_LANG_CODES.filter(code => Boolean(extraLangCheckboxes[code]?.checked)).length;
+      }
+      if (typeof toggleLang4 !== "undefined" && toggleLang4?.checked && typeof lastExtraChatLang !== "undefined" && lastExtraChatLang) {
+        count += 1;
+      }
+      if (typeof sixthAudioLangSelect !== "undefined" && sixthAudioLangSelect?.value) {
+        count += 1;
+      }
+      return count;
+    }
+
     function applyAppearance(notify = false) {
+      document.body.classList.remove("layout-third");
+      document.body.classList.add("layout-full");
+
       let colorKey = fontColorSelect.value || "white";
       const fontKey = fontFamilySelect.value || "segoe";
-      const sizePx = Math.max(12, Math.min(34, Number(fontSizeRange.value) || 18));
+      const isSynced = syncFontSizeToggle ? Boolean(syncFontSizeToggle.checked) : true;
+      const chatSizePx = Math.max(12, Math.min(150, Number(fontSizeRange.value) || 18));
+      const micSizePx = isSynced
+        ? chatSizePx
+        : Math.max(12, Math.min(150, Number(micFontSizeRange?.value) || chatSizePx));
+      if (isSynced && micFontSizeRange) micFontSizeRange.value = String(chatSizePx);
+      if (micFontSizeLabel) micFontSizeLabel.style.display = "flex";
+
       const bgMode = bgColorSelect.value || "black";
       const opacity = Math.max(0, Math.min(100, Number(bgOpacityRange.value) ?? 45));
 
@@ -905,7 +1325,8 @@
         colorKey = "white"; fontColorSelect.value = "white"; warnMsg = "Texto ajustado para branco.";
       }
 
-      fontSizeVal.textContent = `${sizePx}px`;
+      fontSizeVal.textContent = `${chatSizePx}px`;
+      if (micFontSizeVal) micFontSizeVal.textContent = `${micSizePx}px`;
       bgOpacityVal.textContent = `${opacity}%`;
 
       const c = COLOR_MAP[colorKey] || COLOR_MAP.white;
@@ -922,13 +1343,17 @@
         if (!el) return;
         el.style.color = c.text; el.style.textShadow = c.shadow; el.style.fontFamily = fontStack;
       });
-      if (chatOriginal) chatOriginal.style.fontSize = `${Math.max(11, Math.round(sizePx * 0.66))}px`;
-      if (chatTranslated) chatTranslated.style.fontSize = `${sizePx}px`;
-      if (micPt) micPt.style.fontSize = `${Math.max(13, Math.round(sizePx * 0.96))}px`;
+      if (chatOriginal) chatOriginal.style.fontSize = `${Math.max(11, Math.round(chatSizePx * 0.66))}px`;
+      if (chatTranslated) chatTranslated.style.fontSize = `${chatSizePx}px`;
+      if (micPt) micPt.style.fontSize = `${Math.max(13, Math.round(micSizePx * 0.96))}px`;
 
-      document.querySelectorAll(".chat-translated-extra, .tr-line").forEach(line => {
+      document.querySelectorAll(".chat-translated-extra").forEach(line => {
         line.style.color = c.text; line.style.textShadow = c.shadow;
-        line.style.fontFamily = fontStack; line.style.fontSize = `${Math.max(11, Math.round(sizePx * 0.76))}px`;
+        line.style.fontFamily = fontStack; line.style.fontSize = `${Math.max(11, Math.round(chatSizePx * 0.76))}px`;
+      });
+      document.querySelectorAll("#micPanel .tr-line").forEach(line => {
+        line.style.color = c.text; line.style.textShadow = c.shadow;
+        line.style.fontFamily = fontStack; line.style.fontSize = `${Math.max(11, Math.round(micSizePx * 0.76))}px`;
       });
 
       panels.forEach((panel, i) => {
@@ -942,6 +1367,17 @@
           if (tint) tint.style.backgroundColor = `rgba(${rgb}, ${(opacity / 100).toFixed(2)})`;
         }
       });
+
+      const chatPanelEl = document.getElementById("chatPanel");
+      const micPanelEl = document.getElementById("micPanel");
+      if (chatPanelEl) {
+        chatPanelEl.style.padding = `${Math.max(8, Math.round(chatSizePx * 0.55))}px ${Math.max(12, Math.round(chatSizePx * 0.8))}px`;
+        chatPanelEl.style.borderRadius = `${Math.max(12, Math.min(48, Math.round(chatSizePx * 0.75)))}px`;
+      }
+      if (micPanelEl) {
+        micPanelEl.style.padding = `${Math.max(8, Math.round(micSizePx * 0.55))}px ${Math.max(12, Math.round(micSizePx * 0.8))}px`;
+        micPanelEl.style.borderRadius = `${Math.max(12, Math.min(48, Math.round(micSizePx * 0.75)))}px`;
+      }
 
       Object.values(mediaSlots).forEach(applySlotStyle);
       saveSettings();
@@ -957,7 +1393,9 @@
         const s = JSON.parse(raw);
         if (s.colorKey) fontColorSelect.value = s.colorKey;
         if (s.fontKey && FONT_MAP[s.fontKey]) fontFamilySelect.value = s.fontKey;
+        if (s.syncFontSize !== undefined && syncFontSizeToggle) syncFontSizeToggle.checked = Boolean(s.syncFontSize);
         if (s.sizePx) fontSizeRange.value = s.sizePx;
+        if (s.micSizePx && micFontSizeRange) micFontSizeRange.value = s.micSizePx;
         if (s.bgMode) bgColorSelect.value = s.bgMode;
         if (s.opacity !== undefined) bgOpacityRange.value = s.opacity;
         if (s.pageTransparent !== undefined) pageTransparentToggle.checked = Boolean(s.pageTransparent);
@@ -989,6 +1427,11 @@
         if (s.myVoice) myVoiceSelect.value = s.myVoice;
         if (s.speakMicNative !== undefined) speakMicNativeToggle.checked = Boolean(s.speakMicNative);
         if (s.fixedOutputLang !== undefined) fixedOutputLangSelect.value = s.fixedOutputLang;
+        if (s.ttsRateChat !== undefined) { ttsRateChat.value = s.ttsRateChat; ttsRateChatVal.textContent = `${Number(s.ttsRateChat).toFixed(2)}x`; }
+        if (s.ttsRateMic !== undefined) { ttsRateMic.value = s.ttsRateMic; ttsRateMicVal.textContent = `${Number(s.ttsRateMic).toFixed(2)}x`; }
+        if (s.ttsRateSwap !== undefined) { ttsRateSwap.value = s.ttsRateSwap; ttsRateSwapVal.textContent = `${Number(s.ttsRateSwap).toFixed(2)}x`; }
+        if (s.wsAutoReconnect !== undefined) wsAutoReconnect.checked = Boolean(s.wsAutoReconnect);
+        if (s.glossaryText !== undefined) glossaryInput.value = s.glossaryText;
         if (s.langToggles) {
           if (s.langToggles.l4 !== undefined) toggleLang4.checked = Boolean(s.langToggles.l4);
           if (s.langToggles.l5 !== undefined) toggleLang5.checked = Boolean(s.langToggles.l5);
@@ -1005,7 +1448,8 @@
 
     btnResetVisual.addEventListener("click", () => {
       fontColorSelect.value = "white"; fontFamilySelect.value = "segoe";
-      fontSizeRange.value = "18"; bgColorSelect.value = "black";
+      if (syncFontSizeToggle) syncFontSizeToggle.checked = true;
+      fontSizeRange.value = "18"; if (micFontSizeRange) micFontSizeRange.value = "18"; bgColorSelect.value = "black";
       bgOpacityRange.value = "45"; pageTransparentToggle.checked = false;
       fifthLangSelect.value = "";
       sixthAudioLangSelect.value = "";
@@ -1020,14 +1464,24 @@
       showFeedback("Visual restaurado!");
     });
 
+    if (micFontSizeRange) {
+      const syncFromMicIfNeeded = () => {
+        if (syncFontSizeToggle?.checked) {
+          fontSizeRange.value = micFontSizeRange.value;
+        }
+        applyAppearance(true);
+      };
+      micFontSizeRange.addEventListener("input", syncFromMicIfNeeded);
+      micFontSizeRange.addEventListener("change", syncFromMicIfNeeded);
+    }
+
     [
-      fontColorSelect, fontFamilySelect, fontSizeRange,
+      syncFontSizeToggle, fontColorSelect, fontFamilySelect, fontSizeRange,
       bgColorSelect, bgOpacityRange, pageTransparentToggle,
-      fifthLangSelect, sixthAudioLangSelect, autoMicToggle,
+      sixthAudioLangSelect, autoMicToggle,
       showMemberJoin, wsUrlInput, ttsEnabled, micWaitSecRange, nativeVoiceGender, speakMyMicToggle, myVoiceSelect, speakMicNativeToggle, fixedOutputLangSelect
     ].forEach(el => {
-      el.addEventListener("input", () => applyAppearance(true));
-      el.addEventListener("change", () => applyAppearance(true));
+      if (el && el.addEventListener) { el.addEventListener("input", () => applyAppearance(true)); el.addEventListener("change", () => applyAppearance(true)); }
     });
 
     [toggleLang4, toggleLang5].forEach(cb => {
@@ -1067,64 +1521,57 @@
     micWaitSecRange.addEventListener("input", () => {
       micWaitSecVal.textContent = `${Number(micWaitSecRange.value).toFixed(1)}s`;
     });
+    [
+      [ttsRateChat, ttsRateChatVal],
+      [ttsRateMic, ttsRateMicVal],
+      [ttsRateSwap, ttsRateSwapVal]
+    ].forEach(([rng, tag]) => {
+      if (!rng || !tag) return;
+      rng.addEventListener("input", () => { tag.textContent = `${Number(rng.value).toFixed(2)}x`; saveSettings(); });
+      rng.addEventListener("change", saveSettings);
+    });
+    if (wsAutoReconnect) wsAutoReconnect.addEventListener("change", saveSettings);
+    if (glossaryInput) glossaryInput.addEventListener("change", saveSettings);
 
     loadSettings();
     applyAppearance(false);
 
-    const wsDot = document.getElementById("wsDot");
-    const wsStatus = document.getElementById("wsStatus");
-    const voiceSelect = document.getElementById("voiceSelect");
-    const btnReconnect = document.getElementById("btnReconnect");
-    const btnMic = document.getElementById("btnMic");
-    const btnTestChat = document.getElementById("btnTestChat");
-    const btnTestMember = document.getElementById("btnTestMember");
-    const btnTestMic = document.getElementById("btnTestMic");
 
-    const chatAvatar = document.getElementById("chatAvatar");
-    const chatLangBadge = document.getElementById("chatLangBadge");
-    const queueBadge = document.getElementById("queueBadge");
-    const chatExtrasList = document.getElementById("chatExtrasList");
 
-    const micStatusBadge = document.getElementById("micStatusBadge");
-    const flag1 = document.getElementById("flag1");
-    const flag2 = document.getElementById("flag2");
-    const flag3 = document.getElementById("flag3");
-    const tr1 = document.getElementById("tr1");
-    const tr2 = document.getElementById("tr2");
-    const tr3 = document.getElementById("tr3");
-    const extraMicRow = document.getElementById("extraMicRow");
-    const flagExtra = document.getElementById("flagExtra");
-    const trExtra = document.getElementById("trExtra");
-    const fifthMicRow = document.getElementById("fifthMicRow");
-    const flagFifth = document.getElementById("flagFifth");
-    const trFifth = document.getElementById("trFifth");
-    const sixthMicRow = document.getElementById("sixthMicRow");
-    const flagSixth = document.getElementById("flagSixth");
-    const trSixth = document.getElementById("trSixth");
-
-    let lastExtraChatLang = "";
-    let lastForeignChatUser = null; // { user, avatarUrl, lang }
-    let lastMicSpokenText = "";
-    let lastUserSpeechAt = 0;
 
     const LANG_NAME_MAP = {
-      "frances": "fr", "francês": "fr", "french": "fr",
-      "alemao": "de", "alemão": "de", "german": "de",
-      "italiano": "it", "italian": "it",
-      "coreano": "ko", "koreano": "ko", "korean": "ko",
-      "russo": "ru", "russian": "ru",
-      "chines": "zh-CN", "chinês": "zh-CN", "mandarim": "zh-CN", "chinese": "zh-CN",
-      "arabe": "ar", "árabe": "ar", "arabic": "ar",
-      "japones": "ja", "japonês": "ja", "japanese": "ja",
-      "espanhol": "es", "spanish": "es",
-      "ingles": "en", "inglês": "en", "english": "en",
-      "portugues": "pt", "português": "pt"
+      // Português
+      "portugues": "pt", "português": "pt", "portuguese": "pt", "brazilian": "pt", "brasil": "pt", "portugues brasil": "pt", "brazilian portuguese": "pt",
+      // Inglês
+      "ingles": "en", "inglês": "en", "english": "en", "ingles americano": "en", "american english": "en",
+      // Espanhol
+      "espanhol": "es", "spanish": "es", "espanol": "es", "español": "es",
+      // Japonês
+      "japones": "ja", "japonês": "ja", "japanese": "ja", "nihongo": "ja", "日本語": "ja",
+      // Francês
+      "frances": "fr", "francês": "fr", "french": "fr", "francais": "fr", "français": "fr",
+      // Alemão
+      "alemao": "de", "alemão": "de", "german": "de", "deutsch": "de",
+      // Italiano
+      "italiano": "it", "italian": "it", "italiano": "it",
+      // Coreano
+      "coreano": "ko", "koreano": "ko", "korean": "ko", "hanguk": "ko", "한국어": "ko",
+      // Russo
+      "russo": "ru", "russian": "ru", "russkiy": "ru", "русский": "ru",
+      // Chinês
+      "chines": "zh-CN", "chinês": "zh-CN", "mandarim": "zh-CN", "chinese": "zh-CN", "zhongwen": "zh-CN", "中文": "zh-CN", "普通话": "zh-CN",
+      // Árabe
+      "arabe": "ar", "árabe": "ar", "arabic": "ar", "al-arabiyya": "ar", "العربية": "ar"
     };
 
     function matchLangFromCandidate(candidate) {
-      const clean = String(candidate || "").trim();
-      for (const [k, code] of Object.entries(LANG_NAME_MAP)) {
-        if (clean.includes(k)) return code;
+      const raw = String(candidate || "").trim().toLowerCase();
+      if (!raw) return null;
+      const norm = raw.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const entries = Object.entries(LANG_NAME_MAP).sort((a, b) => b[0].length - a[0].length);
+      for (const [k, code] of entries) {
+        const kNorm = k.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        if (raw.includes(k.toLowerCase()) || norm.includes(kNorm)) return code;
       }
       return null;
     }
@@ -1134,17 +1581,53 @@
 
       const turnOffAudio = /(?:trocar para desligado|desligar (?:o |a )?(?:audio|fala|voz)|audio desligado)/.test(norm);
 
-      const textMatch = norm.match(/trocar para texto (?:em |de |do |da )?([a-z\s-]+)/);
-      const textLang = textMatch ? matchLangFromCandidate(textMatch[1]) : null;
+      const textMatch = null;
+      const textLang = null;
 
-      const speakMatch = norm.match(/falar em ([a-z\s-]+)/);
-      const speakLang = speakMatch ? matchLangFromCandidate(speakMatch[1]) : null;
+      const rawLower = String(text || "").toLowerCase().trim();
+      const speakPatterns = [
+        /(?:falar em|falar|speaking in|speak in|speak|hablar en|hablar|parler en|parler|sprechen auf|sprechen|parlare in|parlare|говорить на|说|التحدث بـ|التحدث بالـ) ([\p{L}\s-]+)/u,
+        /(?:日本語で話す|英語で話す|ポルトガル語で話す|スペイン語で話す)/u
+      ];
+      let speakLang = null;
+      for (const pat of speakPatterns) {
+        const m = norm.match(pat) || rawLower.match(pat);
+        if (m) {
+          speakLang = matchLangFromCandidate(m[1] || m[0]);
+          if (speakLang) break;
+        }
+      }
+      if (!speakLang) {
+        const directShort = norm.match(/^(?:falar|speak|hablar|parler|sprechen|parlare)\s+([a-z]+)$/);
+        if (directShort) speakLang = matchLangFromCandidate(directShort[1]);
+      }
+      const speakMatch = speakLang ? [norm] : null;
 
-      const addMatch = norm.match(/(?:coloque|colocar|adicione|adicionar|ativa|ativar|mostre|mostrar) (?:o |a |em |legenda (?:de |do |da |em )?)?([a-z\s-]+)/);
-      const addLang = addMatch ? matchLangFromCandidate(addMatch[1]) : null;
+      const addPatterns = [
+        /(?:coloque|colocar|adicione|adicionar|ativa|ativar|mostre|mostrar|put|add|enable|turn on|show|poner|pon|agregar|agrega|activar|activa|mostrar|mettre|mets|ajouter|ajoute|activer|active|hinzufugen|fuge hinzu|aktivieren|zeigen|metti|aggiungi|attiva|mostra|добавь|добавить|включи|включить|покажи|添加|加上|开启|打开|显示|اضف|أضف|فعل|أظهر) (?:o |a |em |legenda (?:de |do |da |em )?|the |in |subtitles? (?:in |for )?|el |la |en |le |la |den |die |das |il |la )?([\p{L}\s-]+)/u
+      ];
+      let addLang = null;
+      for (const pat of addPatterns) {
+        const m = norm.match(pat) || rawLower.match(pat);
+        if (m) {
+          addLang = matchLangFromCandidate(m[1] || m[0]);
+          if (addLang) break;
+        }
+      }
+      const addMatch = addLang ? [norm] : null;
 
-      const removeMatch = norm.match(/(?:tirar|tire|remova|remover|desativa|desativar|oculte|ocultar|esconda|esconder) (?:o |a |de |do |da |legenda (?:de |do |da |em )?)?([a-z\s-]+)/);
-      const removeLang = removeMatch ? matchLangFromCandidate(removeMatch[1]) : null;
+      const removePatterns = [
+        /(?:tirar|tire|remova|remover|desativa|desativar|oculte|ocultar|esconda|esconder|remove|take off|turn off|disable|hide|quitar|quita|eliminar|elimina|desactivar|desactiva|ocultar|enlever|enleve|retirer|retire|desactiver|desactive|cacher|entfernen|entferne|deaktivieren|ausblenden|rimuovi|togli|disattiva|nascondi|убери|убрать|удали|удалить|выключи|выключить|скрой|移除|去掉|关闭|隐藏|احذف|أزل|عطل|أخف) (?:o |a |de |do |da |legenda (?:de |do |da |em )?|the |in |from |subtitles? (?:in |for )?|el |la |en |de |le |la |den |die |das |il |la )?([\p{L}\s-]+)/u
+      ];
+      let removeLang = null;
+      for (const pat of removePatterns) {
+        const m = norm.match(pat) || rawLower.match(pat);
+        if (m) {
+          removeLang = matchLangFromCandidate(m[1] || m[0]);
+          if (removeLang) break;
+        }
+      }
+      const removeMatch = removeLang ? [norm] : null;
 
       let audioLang = null;
       if (!turnOffAudio && !textMatch && !speakMatch && !addMatch && !removeMatch) {
@@ -1152,7 +1635,17 @@
         if (audioMatch) audioLang = matchLangFromCandidate(audioMatch[1]);
       }
 
-      return { turnOffAudio, textLang, speakLang, audioLang, addLang, removeLang };
+      const muteMic = /(?:mutar (?:o )?microfone|mute mic|silenciar (?:o )?microfone|microfone mudo|mutar mic)/.test(norm);
+      const unmuteMic = /(?:desmutar (?:o )?microfone|unmute mic|ativar (?:o )?microfone|tirar (?:do )?mudo|desmutar mic)/.test(norm);
+      const playMusic = /(?:tocar (?:a )?(?:playlist|musica|música)|continuar (?:a )?(?:playlist|musica|música)|retomar (?:a )?(?:playlist|musica|música)|play (?:playlist|music|song)|resume (?:playlist|music|song)|continue (?:playlist|music|song)|iniciar playlist|reproducir musica|jouer la musique|musik abspielen|riproduci musica|включить музыку|播放音乐|تشغيل الموسيقى|音楽を再生|음악 재생)/.test(norm);
+      const pauseMusic = /(?:pausar (?:a )?(?:playlist|musica|música)|parar (?:a )?(?:playlist|musica|música)|pause (?:playlist|music|song)|stop (?:playlist|music|song)|detener musica|arreter la musique|musik pause|ferma musica|остановить музыку|暂停音乐|إيقاف الموسيقى|音楽を停止|음악 정지)/.test(norm);
+      const nextTrack = /(?:proxima musica|próxima música|musica proxima|música próxima|pular musica|pular música|proxima faixa|faixa proxima|next song|next track|skip song|skip track|song next|siguiente cancion|cancion siguiente|saltar cancion|chanson suivante|passer la chanson|nachster song|lied uberspringen|prossima canzone|salta canzone|следующая песня|пропустить песню|下一首歌|跳过歌曲|الأغنية التالية|تخطي الأغنية|次の曲|曲をスキップ|다음 곡|곡 건너뛰기)/.test(norm);
+      const prevTrack = /(?:voltar musica|voltar música|musica voltar|música voltar|musica anterior|música anterior|anterior musica|faixa anterior|previous song|previous track|back song|song back|cancion anterior|volver cancion|chanson precedente|revenir chanson|vorheriger song|lied zuruck|canzone precedente|canzone indietro|предыдущая песня|вернуться к песне|上一首歌|上一首|الأغنية السابقة|العودة للأغنية|前の曲|前の曲に戻る|이전 곡|이전 곡으로)/.test(norm);
+      const playlistOn = /(?:ligar (?:a )?(?:playlist|musica|música)|ativar (?:a )?(?:playlist|musica|música)|turn on (?:playlist|music)|enable (?:playlist|music)|encender (?:playlist|musica)|allumer (?:la )?musique|musik einschalten|attiva musica|включить плейлист|打开歌单|تشغيل قائمة التشغيل|プレイリストをオン|플레이리스트 켜기)/.test(norm);
+      const playlistOff = /(?:desligar (?:a )?(?:playlist|musica|música)|desativar (?:a )?(?:playlist|musica|música)|turn off (?:playlist|music)|disable (?:playlist|music)|apagar (?:playlist|musica)|eteindre (?:la )?musique|musik ausschalten|disattiva musica|выключить плейлист|关闭歌单|إيقاف قائمة التشغيل|プレイリストをオフ|플레이리스트 끄기)/.test(norm);
+      const karaokeOn = /(?:playlist karaoke|tocar karaoke|modo karaoke|ativar karaoke|ligar karaoke|karaoke mode|play karaoke|start karaoke|karaokemodus|modalita karaoke|режим караоке|卡拉OK模式|وضع الكاريوكي|カラオケモード|노래방 모드)/.test(norm);
+      const karaokeOff = /(?:desativar karaoke|desligar karaoke|sair do karaoke|parar karaoke|stop karaoke|turn off karaoke|disable karaoke|exit karaoke|desactivar karaoke|arreter karaoke|karaoke aus|disattiva karaoke|выключить караоке|关闭卡拉OK|إيقاف الكاريوكي|カラオケ終了|노래방 끄기)/.test(norm);
+      return { turnOffAudio, textLang, speakLang, audioLang, addLang, removeLang, muteMic, unmuteMic, playMusic, pauseMusic, nextTrack, prevTrack, playlistOn, playlistOff, karaokeOn, karaokeOff };
     }
 
     function normalizeLangCode(code) {
@@ -1205,22 +1698,88 @@
       chatExtrasList.style.display = "flex";
     }
 
+    const translationCache = new Map();
+
+    function applyGlossary(text) {
+      let out = String(text || "");
+      const raw = (glossaryInput?.value || "").trim();
+      if (!raw) return out;
+      const lines = raw.split(/\n/);
+      for (const line of lines) {
+        const parts = line.split("=>");
+        if (parts.length !== 2) continue;
+        const from = parts[0].trim();
+        const to = parts[1].trim();
+        if (!from || !to) continue;
+        const escaped = from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        out = out.replace(new RegExp(`\\b${escaped}\\b`, "gi"), to);
+      }
+      return out;
+    }
+
     async function translateText(text, targetLang, sourceLang = "auto") {
+      const processed = applyGlossary(text).trim();
+      if (!processed) return { translated: "", detectedLang: sourceLang };
+
+      const cacheKey = `${sourceLang}::${targetLang}::${processed.toLowerCase()}`;
+      if (translationCache.has(cacheKey)) return translationCache.get(cacheKey);
+
       try {
         const url = "https://translate.googleapis.com/translate_a/single?client=gtx" +
-          `&sl=${encodeURIComponent(sourceLang)}&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(text)}`;
+          `&sl=${encodeURIComponent(sourceLang)}&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(processed)}`;
         const res = await fetch(url);
         if (!res.ok) throw new Error("HTTP");
         const data = await res.json();
-        return { translated: (data[0] || []).map(p => p[0]).join("") || text, detectedLang: data[2] || sourceLang };
+        const result = { translated: (data[0] || []).map(p => p[0]).join("") || processed, detectedLang: data[2] || sourceLang };
+        translationCache.set(cacheKey, result);
+        if (translationCache.size > 300) translationCache.delete(translationCache.keys().next().value);
+        return result;
       } catch {
-        return { translated: text, detectedLang: sourceLang };
+        // Fallback: MyMemory API when Google gtx fails or throttles
+        try {
+          const sl = sourceLang === "auto" ? "pt" : sourceLang;
+          const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(processed)}&langpair=${encodeURIComponent(sl)}|${encodeURIComponent(targetLang)}`;
+          const mmRes = await fetch(mmUrl);
+          if (mmRes.ok) {
+            const mmData = await mmRes.json();
+            const tr = mmData?.responseData?.translatedText;
+            if (tr && !/MYMEMORY WARNING/i.test(tr)) {
+              const result = { translated: tr, detectedLang: sl };
+              translationCache.set(cacheKey, result);
+              return result;
+            }
+          }
+        } catch {}
+        return { translated: processed, detectedLang: sourceLang };
       }
     }
 
     let voices = [];
     const mediaQueue = [];
     let isQueueRunning = false;
+    let musicPausedByTts = false;
+
+    function isMusicPlayingNow() {
+      return Boolean(musicAudio && musicAudio.src && !musicAudio.paused && !musicAudio.ended);
+    }
+
+    function pauseMusicForTts() {
+      if (musicAudio && musicAudio.src && !musicAudio.paused && !musicAudio.ended) {
+        try { musicAudio.pause(); } catch {}
+        musicPausedByTts = true;
+        if (btnPlayPauseTrack) btnPlayPauseTrack.textContent = "▶️ Tocar";
+      }
+    }
+
+    function resumeMusicAfterTts() {
+      if (musicPausedByTts && musicAudio && musicAudio.src && !musicAudio.ended) {
+        musicPausedByTts = false;
+        musicAudio.play().then(() => {
+          if (btnPlayPauseTrack) btnPlayPauseTrack.textContent = "⏸️ Pausar";
+          restoreMusicToChatPanel();
+        }).catch(() => {});
+      }
+    }
 
     function loadVoices() {
       try {
@@ -1266,6 +1825,14 @@
 
         if (prevMain && Array.from(voiceSelect.options).some(o => o.value === prevMain)) voiceSelect.value = prevMain;
         if (prevMine && Array.from(myVoiceSelect.options).some(o => o.value === prevMine)) myVoiceSelect.value = prevMine;
+        if (voiceDiagBox) {
+          const diagLangs = ["pt", "en", "es", "ja", "fr", "de", "it", "ko", "ru", "zh-CN", "ar"];
+          voiceDiagBox.innerHTML = diagLangs.map(code => {
+            const found = voices.some(v => (v.lang || "").toLowerCase().startsWith(code.split("-")[0].toLowerCase()));
+            const lbl = shortFlagLabel(code);
+            return `<span style="display:inline-block;margin:1px 3px 1px 0;padding:1px 5px;border-radius:4px;background:${found ? "rgba(34,197,94,0.25)" : "rgba(239,68,68,0.25)"};color:${found ? "#86efac" : "#fca5a5"};font-weight:700;">${lbl} ${found ? "✓" : "✕"}</span>`;
+          }).join("");
+        }
       } catch {}
     }
 
@@ -1360,7 +1927,11 @@
           const bcp47 = langCodeToBcp47(langCode);
           const utter = new SpeechSynthesisUtterance(text);
           utter.lang = bcp47;
-          utter.rate = 1.03;
+          if (forcedVoiceName || bcp47.toLowerCase().startsWith("pt")) {
+            utter.rate = forcedVoiceName ? (Number(ttsRateMic?.value) || 1.03) : (Number(ttsRateChat?.value) || 1.03);
+          } else {
+            utter.rate = Number(ttsRateSwap?.value) || 0.95;
+          }
 
           let selected = null;
           if (forcedVoiceName) {
@@ -1400,6 +1971,7 @@
             }
             resolve();
           };
+          pauseMusicForTts();
           utter.onend = finish; utter.onerror = finish;
           setTimeout(finish, Math.min(25000, Math.max(3500, text.length * 105)));
           window.speechSynthesis.speak(utter);
@@ -1417,11 +1989,18 @@
       }
       isQueueRunning = false;
       updateQueueBadge();
+      resumeMusicAfterTts();
     }
 
     function handleChatMessage(user, comment, avatarUrl = "") {
       if (!comment || !comment.trim()) return;
+      if (isMusicPlayingNow() || musicPausedByTts) {
+        // Durante a música, não exibe nome de usuário ou mensagens de chat no painel da música
+        return;
+      }
       enqueueEvent(async () => {
+        chatAvatar?.classList.remove("cover-square");
+        if (chatAvatar) { chatAvatar.style.width = ""; chatAvatar.style.height = ""; chatAvatar.style.minWidth = ""; }
         renderAvatar(chatAvatar, user, avatarUrl);
         const ptRes = await translateText(comment.trim(), "pt", "auto");
         const lang = (ptRes.detectedLang || "auto").toLowerCase();
@@ -1482,6 +2061,8 @@
       if (!showMemberJoin.checked) return;
       const greet = nextGreeting(user);
       enqueueEvent(async () => {
+        chatAvatar?.classList.remove("cover-square");
+        if (chatAvatar) { chatAvatar.style.width = ""; chatAvatar.style.height = ""; chatAvatar.style.minWidth = ""; }
         renderAvatar(chatAvatar, user, avatarUrl);
         chatLangBadge.textContent = "ENTROU";
         document.getElementById("chatOriginal").textContent = `@${user} entrou na live`;
@@ -1490,17 +2071,30 @@
         renderChatExtras([]);
         applyAppearance(false);
         await speakAndWait(greet);
+        if (isMusicPlayingNow() || musicPausedByTts) {
+          restoreMusicToChatPanel();
+        }
       });
     }
 
     let ws = null;
+    let wsRetryTimer = null;
+    let wsRetryMs = 2000;
     function connectWS() {
       if (ws) { try { ws.close(); } catch {} }
       const url = wsUrlInput.value.trim() || "ws://localhost:21213/";
       try {
         ws = new WebSocket(url);
-        ws.onopen = () => { wsDot.classList.add("online"); wsStatus.textContent = "TikFinity conectado"; };
-        ws.onclose = () => { wsDot.classList.remove("online"); wsStatus.textContent = "TikFinity desconectado"; };
+        ws.onopen = () => { wsRetryMs = 2000; wsDot.classList.add("online"); wsStatus.textContent = "TikFinity conectado"; };
+        ws.onclose = () => {
+          wsDot.classList.remove("online");
+          wsStatus.textContent = "TikFinity desconectado";
+          if (wsAutoReconnect?.checked) {
+            clearTimeout(wsRetryTimer);
+            wsRetryTimer = setTimeout(() => { connectWS(); }, wsRetryMs);
+            wsRetryMs = Math.min(15000, Math.round(wsRetryMs * 1.6));
+          }
+        };
         ws.onerror = () => { wsDot.classList.remove("online"); wsStatus.textContent = "Erro na conexão WS"; };
         ws.onmessage = (event) => {
           try {
@@ -1514,6 +2108,11 @@
         };
       } catch { wsStatus.textContent = "URL inválida"; }
     }
+    function skipCurrentTts() {
+      try { window.speechSynthesis?.cancel(); } catch {}
+      showFeedback("Voz atual pulada");
+    }
+    if (btnSkipTts) btnSkipTts.addEventListener("click", skipCurrentTts);
     btnReconnect.addEventListener("click", connectWS);
     connectWS();
 
@@ -1544,6 +2143,28 @@
     let lastNativeTtsText = "";
     let lastNativeTtsAt = 0;
 
+    function highlightSwapLanguageFlag(activeAudioLang) {
+      const targetNorm = normalizeLangCode(activeAudioLang || "");
+      const allLines = document.querySelectorAll("#micPanel .tr-line");
+      allLines.forEach(line => {
+        line.classList.remove("swap-row-active");
+        const flag = line.querySelector(".tr-flag");
+        if (flag) flag.classList.remove("swap-active");
+      });
+      if (!targetNorm) return;
+
+      const targetLabel = shortFlagLabel(targetNorm).toUpperCase();
+      allLines.forEach(line => {
+        const flag = line.querySelector(".tr-flag");
+        if (!flag) return;
+        const rawFlag = (flag.textContent || "").toUpperCase();
+        if (rawFlag === targetLabel || rawFlag.startsWith(targetLabel + "·") || rawFlag.endsWith("·" + targetLabel)) {
+          flag.classList.add("swap-active");
+          line.classList.add("swap-row-active");
+        }
+      });
+    }
+
     async function updateMySubtitle(textSpoken, sourceOverride = "", allowTts = true) {
       if (!textSpoken || !textSpoken.trim()) return;
       const cleanSpoken = textSpoken.trim();
@@ -1564,34 +2185,30 @@
       const srcNorm = normalizeLangCode(src);
       const shownNorms = new Set([srcNorm]);
 
-      // Idiomas marcados manualmente na lista "Outras línguas na fala"
+      // Somente os idiomas selecionados nas caixinhas "Outras línguas na fala" (exceto o idioma falado)
       const extraToShow = EXTRA_LANG_CODES.filter(code => {
-        return extraLangCheckboxes[code]?.checked && normalizeLangCode(code) !== srcNorm;
+        return Boolean(extraLangCheckboxes[code]?.checked) && normalizeLangCode(code) !== srcNorm;
       });
       const extraNormSet = new Set(extraToShow.map(c => normalizeLangCode(c)));
 
-      // 4ª linha: idioma do chat
+      // 4ª linha: idioma do chat (se habilitado e diferente do idioma falado)
       const hasExtra = Boolean(toggleLang4?.checked) && Boolean(lastExtraChatLang) &&
         normalizeLangCode(lastExtraChatLang) !== srcNorm;
 
-      // 5ª linha: comando de voz de texto ("trocar para texto italiano")
-      const fifthCode = fifthLangSelect.value;
-      const hasFifth = Boolean(toggleLang5?.checked) && Boolean(fifthCode) &&
-        normalizeLangCode(fifthCode) !== srcNorm &&
-        !extraNormSet.has(normalizeLangCode(fifthCode));
-
-      // 6ª linha: idioma de áudio do microfone ("trocar para alemão")
+      // Função única: Idioma do chat do usuário (exibe legenda + sai a voz no idioma)
       const sixthCode = sixthAudioLangSelect?.value || "";
       const fixedOut = fixedOutputLangSelect?.value || "";
       const activeAudioLang = sixthCode || fixedOut || "";
-      const hasSixth = Boolean(activeAudioLang) &&
-        normalizeLangCode(activeAudioLang) !== srcNorm &&
-        !extraNormSet.has(normalizeLangCode(activeAudioLang)) &&
-        (!hasFifth || normalizeLangCode(activeAudioLang) !== normalizeLangCode(fifthCode));
+      const activeAudioNorm = normalizeLangCode(activeAudioLang);
+      const alreadyShownInExtra = Boolean(activeAudioNorm) && (
+        extraNormSet.has(activeAudioNorm) ||
+        (hasExtra && normalizeLangCode(lastExtraChatLang) === activeAudioNorm)
+      );
+      // Só cria a linha "CHAT·IDIOMA" se esse idioma AINDA NÃO estiver na tela; se já estiver, apenas pisca nele!
+      const hasSixth = Boolean(activeAudioLang) && activeAudioNorm !== srcNorm && !alreadyShownInExtra;
 
       const jobs = [];
       if (hasExtra) jobs.push(translateText(textSpoken, lastExtraChatLang, src));
-      if (hasFifth) jobs.push(translateText(textSpoken, fifthCode, src));
       if (hasSixth) jobs.push(translateText(textSpoken, activeAudioLang, src));
       extraToShow.forEach(code => jobs.push(translateText(textSpoken, code, src)));
 
@@ -1608,19 +2225,11 @@
         extraMicRow.style.display = "none";
       }
 
-      if (hasFifth) {
-        flagFifth.textContent = shortFlagLabel(fifthCode);
-        trFifth.textContent = results[rIdx++]?.translated || "—";
-        fifthMicRow.style.display = "flex";
-      } else {
-        fifthMicRow.style.display = "none";
-      }
-
       let activeAudioTranslatedText = "";
       if (hasSixth) {
         activeAudioTranslatedText = results[rIdx++]?.translated || "—";
         if (flagSixth && trSixth && sixthMicRow) {
-          flagSixth.textContent = shortFlagLabel(activeAudioLang);
+          flagSixth.textContent = `CHAT·${shortFlagLabel(activeAudioLang)}`;
           trSixth.textContent = activeAudioTranslatedText;
           sixthMicRow.style.display = "flex";
         }
@@ -1643,8 +2252,11 @@
       }
 
       const nowTs = Date.now();
-      // Lê a sua própria fala em voz alta apenas quando é uma fala nova (não em refresh de idioma do chat)
-      if (allowTts && !isSameSpeech && speakMyMicToggle?.checked) {
+      const musicActiveNow = isMusicPlayingNow() || musicPausedByTts;
+      const micTtsAllowed = allowTts && !musicActiveNow;
+
+      // Lê a sua própria fala em voz alta apenas quando NÃO estiver tocando música
+      if (micTtsAllowed && !isSameSpeech && speakMyMicToggle?.checked) {
         const normSpoken = cleanSpoken.toLowerCase();
         if (!(normSpoken === lastMicTtsText && nowTs - lastMicTtsAt < 15000)) {
           lastMicTtsText = normSpoken;
@@ -1656,7 +2268,7 @@
       }
 
       // 1) Se o chat falou em idioma estrangeiro (ex: chinês), fala na língua do chat primeiro
-      if (allowTts && !isSameSpeech && speakMicNativeToggle?.checked && hasExtra && extraTranslatedText && extraTranslatedText !== "—") {
+      if (micTtsAllowed && !isSameSpeech && speakMicNativeToggle?.checked && hasExtra && extraTranslatedText && extraTranslatedText !== "—") {
         const normNative = `${lastExtraChatLang}::${extraTranslatedText.trim().toLowerCase()}`;
         if (!(normNative === lastNativeTtsText && nowTs - lastNativeTtsAt < 15000)) {
           lastNativeTtsText = normNative;
@@ -1668,7 +2280,7 @@
       }
 
       // 2) Depois, fala na língua escolhida em fixo / 6ª linha (ex: alemão)
-      if (allowTts && !isSameSpeech && activeAudioLang && normalizeLangCode(activeAudioLang) !== srcNorm) {
+      if (micTtsAllowed && !isSameSpeech && activeAudioLang && normalizeLangCode(activeAudioLang) !== srcNorm) {
         const fixedText = hasSixth
           ? activeAudioTranslatedText
           : (await translateText(cleanSpoken, activeAudioLang, src))?.translated || "";
@@ -1686,6 +2298,7 @@
 
       const musicGrid = document.getElementById("musicAllLangsGrid");
       if (musicGrid) { musicGrid.innerHTML = ""; musicGrid.style.display = "none"; }
+      highlightSwapLanguageFlag(activeAudioLang);
       applyAppearance(false);
     }
 
@@ -1739,7 +2352,7 @@
         }
 
         const preview = (micPhraseBuffer + " " + interimChunk.trim()).trim();
-        if (preview) {
+        if (preview && !micMuted) {
           document.getElementById("micPt").textContent = preview;
         }
 
@@ -1752,6 +2365,64 @@
           lastUserSpeechAt = Date.now();
 
           const cmds = detectVoiceCommands(fullSentence);
+          if (cmds.playlistOn || cmds.playlistOff) {
+            if (cmds.playlistOn) activatePlaylistModeOnChatPanel();
+            if (cmds.playlistOff) deactivatePlaylistModeOnChatPanel();
+            return;
+          }
+          if (cmds.karaokeOn || cmds.karaokeOff) {
+            if (cmds.karaokeOn) {
+              setKaraokeMode(true);
+              if (playlist.length) {
+                playTrack(currentTrackIdx >= 0 ? currentTrackIdx : 0);
+              }
+            }
+            if (cmds.karaokeOff) {
+              setKaraokeMode(false);
+            }
+            return;
+          }
+          if (cmds.nextTrack || cmds.prevTrack) {
+            rebuildUnifiedQueue(true);
+            if (unifiedQueue.length) {
+              stepUnifiedTrack(cmds.nextTrack ? 1 : -1);
+            }
+            return;
+          }
+          if (cmds.playMusic || cmds.pauseMusic) {
+            rebuildUnifiedQueue(true);
+            if (cmds.playMusic) {
+              if (unifiedQueue.length) {
+                if (activeSourceKind === "yt") {
+                  toggleYtPlayPause();
+                } else if (musicAudio.src && musicAudio.paused && musicAudio.currentTime > 0) {
+                  musicAudio.play().catch(() => {});
+                  btnPlayPauseTrack.textContent = "⏸️ Pausar";
+                  showFeedback("Continuando playlist");
+                } else {
+                  playUnifiedAt(unifiedCursor >= 0 ? unifiedCursor : 0);
+                  showFeedback("Tocando playlist");
+                }
+              } else {
+                showFeedback("Playlist vazia", true);
+              }
+            }
+            if (cmds.pauseMusic) {
+              try { musicAudio.pause(); } catch {}
+              if (ytPlayer?.pauseVideo) try { ytPlayer.pauseVideo(); } catch {}
+              ytIsPlaying = false;
+              btnPlayPauseTrack.textContent = "▶️ Tocar";
+              if (btnYtPlayPause) btnYtPlayPause.textContent = "▶️ Tocar";
+              showFeedback("Música pausada");
+            }
+            return;
+          }
+          if (cmds.muteMic || cmds.unmuteMic) {
+            if (cmds.muteMic) setMicMuted(true);
+            if (cmds.unmuteMic) setMicMuted(false);
+            return;
+          }
+          if (micMuted) return;
           if (cmds.turnOffAudio || cmds.textLang || cmds.speakLang || cmds.audioLang || cmds.addLang || cmds.removeLang) {
             if (cmds.turnOffAudio) {
               sixthAudioLangSelect.value = "";
@@ -1798,6 +2469,7 @@
             if (lastMicSpokenText) updateMySubtitle(lastMicSpokenText, "", false);
             return;
           }
+
           updateMySubtitle(fullSentence);
         }, waitMs);
       };
@@ -1844,10 +2516,34 @@
       }
     });
 
+    function setMicMuted(muted) {
+      micMuted = Boolean(muted);
+      if (btnMuteMic) {
+        btnMuteMic.textContent = micMuted ? "🔊 Desmutar Mic" : "🔇 Mutar Mic";
+        btnMuteMic.classList.toggle("danger", micMuted);
+        btnMuteMic.classList.toggle("secondary", !micMuted);
+      }
+      if (micStatusBadge && micActive) {
+        micStatusBadge.textContent = micMuted ? "Mic mutado" : `Ouvindo (${recognition?.lang || micLangSelect.value})`;
+      }
+      showFeedback(micMuted ? "Microfone mutado" : "Microfone ativo", micMuted);
+    }
+    if (btnMuteMic) {
+      btnMuteMic.addEventListener("click", () => setMicMuted(!micMuted));
+    }
+
     btnMic.addEventListener("click", () => {
-      if (!recognition) return;
-      if (micActive || micStarting) resetMicUi("Mic desligado");
-      else startMicOnce();
+      if (!SpeechRecognition) {
+        showFeedback("Navegador sem suporte a reconhecimento de voz.", true);
+        return;
+      }
+      if (!recognition) initRecognition();
+      if (micActive || micStarting) {
+        resetMicUi("Mic desligado");
+      } else {
+        micPermissionGranted = false;
+        startMicOnce();
+      }
     });
 
     if (autoMicToggle.checked) setTimeout(() => startMicOnce(), 500);
@@ -1871,11 +2567,105 @@
     const btnPlayPauseTrack = document.getElementById("btnPlayPauseTrack");
     const btnNextTrack = document.getElementById("btnNextTrack");
     const btnApplyLyric = document.getElementById("btnApplyLyric");
+    const btnKaraokeMode = document.getElementById("btnKaraokeMode");
+    let karaokeModeEnabled = false;
+
+    function setKaraokeMode(enabled) {
+      karaokeModeEnabled = Boolean(enabled);
+      document.body.classList.toggle("karaoke-mode", karaokeModeEnabled);
+      if (btnKaraokeMode) {
+        btnKaraokeMode.textContent = karaokeModeEnabled ? "🎤 Karaokê: ON" : "🎤 Karaokê: OFF";
+        btnKaraokeMode.classList.toggle("karaoke-on", karaokeModeEnabled);
+        btnKaraokeMode.classList.toggle("secondary", !karaokeModeEnabled);
+      }
+      showFeedback(karaokeModeEnabled ? "Modo Karaokê: ON" : "Modo Karaokê: OFF", !karaokeModeEnabled);
+    }
+
+    if (btnKaraokeMode) {
+      btnKaraokeMode.addEventListener("click", () => setKaraokeMode(!karaokeModeEnabled));
+    }
+
     const btnAutoLyricCycle = document.getElementById("btnAutoLyricCycle");
     const btnClearPlaylist = document.getElementById("btnClearPlaylist");
 
     const musicAudio = new Audio();
     musicAudio.preload = "auto";
+    const musicPlayerPanel = document.getElementById("musicPlayerPanel");
+    const mpTrackTitle = document.getElementById("mpTrackTitle");
+    const mpRateBadge = document.getElementById("mpRateBadge");
+    const mpBtnPrev = document.getElementById("mpBtnPrev");
+    const mpBtnPlayPause = document.getElementById("mpBtnPlayPause");
+    const mpBtnNext = document.getElementById("mpBtnNext");
+    const mpTimeLabel = document.getElementById("mpTimeLabel");
+    const mpSeekRange = document.getElementById("mpSeekRange");
+    const mpBtnSlower = document.getElementById("mpBtnSlower");
+    const mpSpeedVal = document.getElementById("mpSpeedVal");
+    const mpBtnFaster = document.getElementById("mpBtnFaster");
+    const mpBtnRateReset = document.getElementById("mpBtnRateReset");
+
+    let mpIsSeeking = false;
+    let musicPlaybackRate = 1.0;
+
+    function formatSecMMSS(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "00:00";
+      const total = Math.floor(sec);
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function applyMusicRate(nextRate, isReset = false) {
+      musicPlaybackRate = isReset ? 1.0 : Math.max(0.5, Math.min(2.0, Math.round(nextRate * 100) / 100));
+      musicAudio.playbackRate = musicPlaybackRate;
+      if (mpSpeedVal) mpSpeedVal.textContent = `${musicPlaybackRate.toFixed(1)}x`;
+      if (mpRateBadge) mpRateBadge.textContent = `${musicPlaybackRate.toFixed(2)}x`;
+      showFeedback(`Velocidade da música: ${musicPlaybackRate.toFixed(2)}x`);
+    }
+
+    function syncMusicPlayerBar() {
+      const hasTracks = playlist.length > 0 && currentTrackIdx >= 0 && playlist[currentTrackIdx];
+      if (musicPlayerPanel) {
+        musicPlayerPanel.style.display = hasTracks ? "flex" : "none";
+      }
+      if (hasTracks && mpTrackTitle) {
+        mpTrackTitle.textContent = `🎵 [${currentTrackIdx + 1}/${playlist.length}] ${playlist[currentTrackIdx].name}`;
+      }
+      if (mpBtnPlayPause) {
+        mpBtnPlayPause.textContent = musicAudio.paused ? "▶️ Tocar" : "⏸️ Pausar";
+      }
+    }
+
+    if (mpBtnSlower) mpBtnSlower.addEventListener("click", () => applyMusicRate(musicPlaybackRate - 0.1));
+    if (mpBtnFaster) mpBtnFaster.addEventListener("click", () => applyMusicRate(musicPlaybackRate + 0.1));
+    if (mpBtnRateReset) mpBtnRateReset.addEventListener("click", () => applyMusicRate(1.0, true));
+    if (mpBtnPrev) mpBtnPrev.addEventListener("click", () => playTrack(currentTrackIdx - 1));
+    if (mpBtnNext) mpBtnNext.addEventListener("click", () => playTrack(currentTrackIdx + 1));
+    if (mpBtnPlayPause) mpBtnPlayPause.addEventListener("click", () => btnPlayPauseTrack?.click());
+
+    if (mpSeekRange) {
+      mpSeekRange.addEventListener("pointerdown", () => { mpIsSeeking = true; });
+      mpSeekRange.addEventListener("input", () => {
+        if (!Number.isFinite(musicAudio.duration) || musicAudio.duration <= 0) return;
+        const targetSec = (Number(mpSeekRange.value) / 1000) * musicAudio.duration;
+        if (mpTimeLabel) mpTimeLabel.textContent = `${formatSecMMSS(targetSec)} / ${formatSecMMSS(musicAudio.duration)}`;
+      });
+      const commitMpSeek = () => {
+        if (Number.isFinite(musicAudio.duration) && musicAudio.duration > 0) {
+          musicAudio.currentTime = (Number(mpSeekRange.value) / 1000) * musicAudio.duration;
+          lastLyricKeySent = "";
+        }
+        mpIsSeeking = false;
+      };
+      mpSeekRange.addEventListener("change", commitMpSeek);
+      mpSeekRange.addEventListener("pointerup", commitMpSeek);
+    }
+
+    musicAudio.addEventListener("loadedmetadata", () => {
+      if (mpTimeLabel) mpTimeLabel.textContent = `00:00 / ${formatSecMMSS(musicAudio.duration)}`;
+      syncMusicPlayerBar();
+    });
+    musicAudio.addEventListener("play", syncMusicPlayerBar);
+    musicAudio.addEventListener("pause", syncMusicPlayerBar);
 
     // Cada item: { name, baseName, url, lyricName, rawLyric, lyrics: [{ timeSec, text }], lineIdx }
     let playlist = [];
@@ -1883,6 +2673,26 @@
     let autoLyricTimer = null;
     let autoLyricEnabled = false;
     let lastLyricKeySent = "";
+    let lyricOffsetSec = 0;
+    const lyricOffsetLabel = document.getElementById("lyricOffsetLabel");
+    const btnLyricBack1 = document.getElementById("btnLyricBack1");
+    const btnLyricBack05 = document.getElementById("btnLyricBack05");
+    const btnLyricReset0 = document.getElementById("btnLyricReset0");
+    const btnLyricFwd05 = document.getElementById("btnLyricFwd05");
+    const btnLyricFwd1 = document.getElementById("btnLyricFwd1");
+
+    function updateLyricOffset(delta, isReset = false) {
+      lyricOffsetSec = isReset ? 0 : Math.round((lyricOffsetSec + delta) * 10) / 10;
+      const sign = lyricOffsetSec > 0 ? "+" : "";
+      if (lyricOffsetLabel) lyricOffsetLabel.textContent = `Ajuste tempo legenda: ${sign}${lyricOffsetSec.toFixed(1)}s`;
+      lastLyricKeySent = "";
+      showFeedback(`Tempo da legenda: ${sign}${lyricOffsetSec.toFixed(1)}s`);
+    }
+    if (btnLyricBack1) btnLyricBack1.addEventListener("click", () => updateLyricOffset(-1));
+    if (btnLyricBack05) btnLyricBack05.addEventListener("click", () => updateLyricOffset(-0.5));
+    if (btnLyricReset0) btnLyricReset0.addEventListener("click", () => updateLyricOffset(0, true));
+    if (btnLyricFwd05) btnLyricFwd05.addEventListener("click", () => updateLyricOffset(0.5));
+    if (btnLyricFwd1) btnLyricFwd1.addEventListener("click", () => updateLyricOffset(1));
 
     function stripExtension(filename) {
       return String(filename || "").replace(/\.[^.]+$/, "").trim().toLowerCase();
@@ -1977,6 +2787,12 @@
       plNowPlaying.textContent = activeTrack ? `Música ${currentTrackIdx + 1}: ${activeTrack.name}` : "Nenhuma";
 
       playlistList.innerHTML = "";
+      if (!playlist.length) {
+        const emptyEl = document.createElement("div");
+        emptyEl.style.cssText = "font-size:10px;color:#94a3b8;padding:6px;text-align:center;";
+        emptyEl.textContent = "Nenhuma música na fila. Escolha a pasta Música + Legenda.";
+        playlistList.appendChild(emptyEl);
+      }
       playlist.forEach((track, idx) => {
         const row = document.createElement("div");
         row.className = "playlist-item" + (idx === currentTrackIdx ? " active" : "");
@@ -2059,10 +2875,15 @@
         row.appendChild(handle);
         row.appendChild(main);
         row.appendChild(actions);
-        row.addEventListener("click", () => playTrack(idx));
+        row.addEventListener("click", () => {
+          currentTrackIdx = idx;
+          renderPlaylistUI();
+          playTrack(idx);
+        });
         playlistList.appendChild(row);
       });
       updateLyricStatusUI();
+      syncMusicPlayerBar();
     }
 
     function selectTrackForEditing(idx, shouldPlay = false) {
@@ -2087,7 +2908,7 @@
         if (list.some(item => normalizeLangCode(item.code) === norm)) return;
         list.push({ code, label: label || shortFlagLabel(code) });
       };
-      Array.from(fifthLangSelect.options || []).forEach(opt => {
+      Array.from(sixthAudioLangSelect?.options || []).forEach(opt => {
         if (opt.value) pushLang(opt.value, shortFlagLabel(opt.value));
       });
       if (lastExtraChatLang) pushLang(lastExtraChatLang, shortFlagLabel(lastExtraChatLang));
@@ -2096,8 +2917,6 @@
 
     function buildAllPanelTargets(srcLang) {
       const srcNorm = normalizeLangCode(srcLang || "pt");
-      const allPanelLangs = getAllPanelAvailableLanguages();
-      const baseTargets = getTargetLanguagesForMic(micLangSelect.value);
       const targets = [];
 
       const pushUnique = (code, label) => {
@@ -2108,11 +2927,192 @@
         targets.push({ code, label: label || shortFlagLabel(code) });
       };
 
-      baseTargets.forEach(t => pushUnique(t.code, t.label));
-      if (lastExtraChatLang) pushUnique(lastExtraChatLang, shortFlagLabel(lastExtraChatLang));
-      if (fifthLangSelect.value) pushUnique(fifthLangSelect.value, shortFlagLabel(fifthLangSelect.value));
-      allPanelLangs.forEach(item => pushUnique(item.code, item.label));
+      // Somente os idiomas selecionados na fala normal (caixinhas + 4ª linha do chat + idioma de troca ativo)
+      EXTRA_LANG_CODES.forEach(code => {
+        if (extraLangCheckboxes[code]?.checked) {
+          pushUnique(code, shortFlagLabel(code));
+        }
+      });
+      if (toggleLang4?.checked && lastExtraChatLang) {
+        pushUnique(lastExtraChatLang, shortFlagLabel(lastExtraChatLang));
+      }
+      const activeAudioLang = sixthAudioLangSelect?.value || fixedOutputLangSelect?.value || "";
+      if (activeAudioLang) {
+        pushUnique(activeAudioLang, shortFlagLabel(activeAudioLang));
+      }
       return targets;
+    }
+
+    let lastMusicLyricHeader = "";
+    let lastMusicLyricText = "";
+    let lastMusicExtras = [];
+    let playlistModeActive = false;
+    let savedChatPanelSnapshot = null;
+
+    function captureChatPanelSnapshot() {
+      if (savedChatPanelSnapshot) return;
+      const origEl = document.getElementById("chatOriginal");
+      const transEl = document.getElementById("chatTranslated");
+      savedChatPanelSnapshot = {
+        badge: chatLangBadge ? chatLangBadge.textContent : "Auto → PT / ES / EN",
+        origText: origEl ? origEl.textContent : "",
+        transHtml: transEl ? transEl.innerHTML : "",
+        extrasHtml: chatExtrasList ? chatExtrasList.innerHTML : "",
+        extrasDisplay: chatExtrasList ? chatExtrasList.style.display : "none",
+        avatarHtml: chatAvatar ? chatAvatar.innerHTML : ""
+      };
+    }
+
+    function activatePlaylistModeOnChatPanel() {
+      captureChatPanelSnapshot();
+      playlistModeActive = true;
+      stopKaraokeLoop();
+      karaokeHasTimedSegment = false;
+
+      if (!playlist.length) {
+        if (chatLangBadge) chatLangBadge.textContent = "🎵 PLAYLIST";
+        const origEl = document.getElementById("chatOriginal");
+        const transEl = document.getElementById("chatTranslated");
+        if (origEl) origEl.textContent = "Playlist vazia";
+        if (transEl) transEl.textContent = "Carregue a pasta Música + Legenda para tocar.";
+        renderChatExtras([]);
+        applyAppearance(false);
+        showFeedback("Playlist vazia", true);
+        return;
+      }
+
+      if (musicAudio.src && musicAudio.paused && musicAudio.currentTime > 0 && currentTrackIdx >= 0) {
+        musicAudio.playbackRate = musicPlaybackRate;
+        musicAudio.play().then(() => {
+          btnPlayPauseTrack.textContent = "⏸️ Pausar";
+        }).catch(() => {});
+        restoreMusicToChatPanel();
+      } else {
+        playTrack(currentTrackIdx >= 0 ? currentTrackIdx : 0);
+      }
+      showFeedback("Playlist ligada no chat");
+    }
+
+    function deactivatePlaylistModeOnChatPanel() {
+      playlistModeActive = false;
+      musicPausedByTts = false;
+      stopKaraokeLoop();
+      karaokeHasTimedSegment = false;
+      try { musicAudio.pause(); } catch {}
+      if (btnPlayPauseTrack) btnPlayPauseTrack.textContent = "▶️ Tocar";
+
+      const origEl = document.getElementById("chatOriginal");
+      const transEl = document.getElementById("chatTranslated");
+      if (savedChatPanelSnapshot) {
+        if (chatLangBadge) chatLangBadge.textContent = savedChatPanelSnapshot.badge;
+        if (origEl) origEl.textContent = savedChatPanelSnapshot.origText;
+        if (transEl) transEl.innerHTML = savedChatPanelSnapshot.transHtml;
+        if (chatExtrasList) {
+          chatExtrasList.innerHTML = savedChatPanelSnapshot.extrasHtml;
+          chatExtrasList.style.display = savedChatPanelSnapshot.extrasDisplay;
+        }
+        if (chatAvatar) chatAvatar.innerHTML = savedChatPanelSnapshot.avatarHtml;
+        savedChatPanelSnapshot = null;
+      } else {
+        if (chatLangBadge) chatLangBadge.textContent = "Auto → PT / ES / EN";
+        if (origEl) origEl.textContent = "Aguardando mensagem do chat...";
+        if (transEl) transEl.innerHTML = `<span class="chat-user">@sistema</span>Chat restaurado ao normal.`;
+        renderChatExtras([]);
+      }
+      applyAppearance(false);
+      showFeedback("Playlist desligada — chat normal");
+    }
+
+    let karaokeRafId = null;
+    let karaokeSegmentStartSec = 0;
+    let karaokeSegmentEndSec = 0;
+    let karaokeHasTimedSegment = false;
+
+    function renderKaraokeWordsHtml(text) {
+      const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+      if (!words.length) return escapeHtml(text || "");
+      return words.map((w, idx) =>
+        `<span class="karaoke-word" data-k-idx="${idx}">${escapeHtml(w)}</span>`
+      ).join(" ");
+    }
+
+    function applyKaraokeProgress(pct) {
+      const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+      const words = document.querySelectorAll("#chatTranslated .karaoke-word");
+      if (!words.length) return;
+      const total = words.length;
+      const activeIdx = Math.min(total - 1, Math.floor((clamped / 100) * total));
+      words.forEach((el, idx) => {
+        el.classList.remove("sung", "active");
+        if (clamped >= 99.5) {
+          el.classList.add("sung");
+        } else if (idx < activeIdx) {
+          el.classList.add("sung");
+        } else if (idx === activeIdx) {
+          el.classList.add("active");
+        }
+      });
+    }
+
+    function stopKaraokeLoop() {
+      if (karaokeRafId) {
+        cancelAnimationFrame(karaokeRafId);
+        karaokeRafId = null;
+      }
+    }
+
+    function stepKaraokeLoop() {
+      karaokeRafId = null;
+      if (!karaokeModeEnabled || !karaokeHasTimedSegment || musicAudio.paused || musicAudio.ended) return;
+      const t = Math.max(0, musicAudio.currentTime + lyricOffsetSec);
+      const dur = Math.max(0.4, karaokeSegmentEndSec - karaokeSegmentStartSec);
+      const pct = ((t - karaokeSegmentStartSec) / dur) * 100;
+      applyKaraokeProgress(pct);
+      karaokeRafId = requestAnimationFrame(stepKaraokeLoop);
+    }
+
+    function syncKaraokeSegment(startSec, endSec) {
+      karaokeSegmentStartSec = Number(startSec) || 0;
+      karaokeSegmentEndSec = Math.max(karaokeSegmentStartSec + 0.6, Number(endSec) || (karaokeSegmentStartSec + 3.5));
+      karaokeHasTimedSegment = true;
+      stopKaraokeLoop();
+      if (karaokeModeEnabled && !musicAudio.paused && !musicAudio.ended) {
+        const t = Math.max(0, musicAudio.currentTime + lyricOffsetSec);
+        const pct = ((t - karaokeSegmentStartSec) / (karaokeSegmentEndSec - karaokeSegmentStartSec)) * 100;
+        applyKaraokeProgress(pct);
+        karaokeRafId = requestAnimationFrame(stepKaraokeLoop);
+      }
+    }
+
+    function updateKaraokeUnderline(pct) {
+      applyKaraokeProgress(pct);
+    }
+
+    function restoreMusicToChatPanel() {
+      if (!lastMusicLyricText) return;
+      const origEl = document.getElementById("chatOriginal");
+      const transEl = document.getElementById("chatTranslated");
+      if (chatLangBadge) chatLangBadge.textContent = karaokeModeEnabled ? "🎤 KARAOKÊ" : "🎵 MÚSICA";
+      if (origEl) origEl.textContent = lastMusicLyricHeader || (karaokeModeEnabled ? "🎤 Karaokê" : "🎵 Tocando agora");
+      if (transEl) {
+        if (karaokeModeEnabled) {
+          transEl.innerHTML = `<span class="karaoke-line-wrap">${renderKaraokeWordsHtml(lastMusicLyricText)}</span>`;
+          if (karaokeHasTimedSegment) {
+            const t = Math.max(0, musicAudio.currentTime + lyricOffsetSec);
+            const dur = Math.max(0.4, karaokeSegmentEndSec - karaokeSegmentStartSec);
+            applyKaraokeProgress(((t - karaokeSegmentStartSec) / dur) * 100);
+            stopKaraokeLoop();
+            if (!musicAudio.paused && !musicAudio.ended) {
+              karaokeRafId = requestAnimationFrame(stepKaraokeLoop);
+            }
+          }
+        } else {
+          stopKaraokeLoop();
+          transEl.textContent = lastMusicLyricText;
+        }
+      }
+      renderChatExtras(lastMusicExtras);
+      applyAppearance(false);
     }
 
     async function renderMusicTranslationsToPanel(headerText, textToTranslate, srcLang = "pt") {
@@ -2121,49 +3121,15 @@
       const targets = buildAllPanelTargets(srcLang);
       const results = await Promise.all(targets.map(t => translateText(clean, t.code, srcLang)));
 
-      document.getElementById("micPt").textContent = headerText;
+      lastMusicLyricHeader = karaokeModeEnabled ? "🎤 Karaokê" : "🎵 Letra da música";
+      lastMusicLyricText = clean;
+      lastMusicExtras = targets.map((t, i) => ({
+        flag: t.label,
+        text: results[i]?.translated || "—"
+      }));
 
-      const t0 = targets[0] || { label: "EN" };
-      const t1 = targets[1] || { label: "ES" };
-      const t2 = targets[2] || { label: "JP" };
-      flag1.textContent = t0.label; tr1.textContent = results[0]?.translated || "—";
-      flag2.textContent = t1.label; tr2.textContent = results[1]?.translated || "—";
-      flag3.textContent = t2.label; tr3.textContent = results[2]?.translated || "—";
-
-      const tExtra = targets[3];
-      if (tExtra) {
-        flagExtra.textContent = tExtra.label;
-        trExtra.textContent = results[3]?.translated || "—";
-        extraMicRow.style.display = "flex";
-      } else {
-        extraMicRow.style.display = "none";
-      }
-
-      const tFifth = targets[4];
-      if (tFifth) {
-        flagFifth.textContent = tFifth.label;
-        trFifth.textContent = results[4]?.translated || "—";
-        fifthMicRow.style.display = "flex";
-      } else {
-        fifthMicRow.style.display = "none";
-      }
-
-      const musicGrid = document.getElementById("musicAllLangsGrid");
-      const extraLangs = targets.slice(5);
-      if (musicGrid) {
-        if (extraLangs.length) {
-          musicGrid.innerHTML = extraLangs.map((t, i) => {
-            const val = results[5 + i]?.translated || "—";
-            return `<div class="tr-line"><span class="tr-flag music-lang">${escapeHtml(t.label)}</span><span>${escapeHtml(val)}</span></div>`;
-          }).join("");
-          musicGrid.style.display = "flex";
-        } else {
-          musicGrid.innerHTML = "";
-          musicGrid.style.display = "none";
-        }
-      }
-
-      applyAppearance(false);
+      // Coloca a letra da música no PAINEL DO CHAT (sem misturar com o microfone!)
+      restoreMusicToChatPanel();
     }
 
     async function publishTrackLyricLine(trackIdx, lineIdx, force = false) {
@@ -2174,7 +3140,6 @@
       const item = track.lyrics[clamped];
       const key = `${trackIdx}:${clamped}:${item.text}`;
       if (!force && key === lastLyricKeySent) return;
-      if (Date.now() - lastUserSpeechAt < 4000) return;
       lastLyricKeySent = key;
 
       await renderMusicTranslationsToPanel(`🎵 [M${trackIdx + 1}] ${item.text}`, item.text, "pt");
@@ -2183,6 +3148,9 @@
 
     function playTrack(idx) {
       if (!playlist.length) return;
+      if (!playlistModeActive) captureChatPanelSnapshot();
+      playlistModeActive = true;
+      musicPausedByTts = false;
       currentTrackIdx = ((idx % playlist.length) + playlist.length) % playlist.length;
       const track = playlist[currentTrackIdx];
       track.lineIdx = 0;
@@ -2190,6 +3158,8 @@
       lyricTextArea.value = track.rawLyric || "";
 
       musicAudio.src = track.url;
+      musicAudio.playbackRate = musicPlaybackRate;
+      syncMusicPlayerBar();
       musicAudio.play().then(() => {
         btnPlayPauseTrack.textContent = "⏸️ Pausar";
       }).catch(() => {
@@ -2199,8 +3169,10 @@
       if (track.lyrics && track.lyrics.length) {
         publishTrackLyricLine(currentTrackIdx, 0, true);
       } else {
-        document.getElementById("micPt").textContent = `🎵 [M${currentTrackIdx + 1}] ${track.name} (sem legenda .srt/.txt)`;
-        tr1.textContent = "—"; tr2.textContent = "—"; tr3.textContent = "—";
+        lastMusicLyricHeader = karaokeModeEnabled ? "🎤 Karaokê" : "🎵 Tocando agora";
+        lastMusicLyricText = track.name;
+        lastMusicExtras = [];
+        restoreMusicToChatPanel();
       }
       renderPlaylistUI();
     }
@@ -2225,8 +3197,12 @@
           lineIdx: 0
         });
       });
-      if (currentTrackIdx === -1) playTrack(0);
-      else renderPlaylistUI();
+      if (currentTrackIdx === -1 && playlist.length) {
+        currentTrackIdx = 0;
+        lyricTextArea.value = playlist[0].rawLyric || "";
+        document.getElementById("micPt").textContent = `🎵 [M1] ${playlist[0].name} (pronta — aperte Play ou diga "tocar música")`;
+      }
+      renderPlaylistUI();
       showFeedback(`${toAdd.length} música(s) adicionada(s).`);
       musicFilesInput.value = "";
     });
@@ -2326,15 +3302,30 @@
     btnNextTrack.addEventListener("click", () => playTrack(currentTrackIdx + 1));
 
     musicAudio.addEventListener("ended", () => {
+      stopKaraokeLoop();
+      karaokeHasTimedSegment = false;
       if (playlist.length > 0) playTrack(currentTrackIdx + 1);
+    });
+    musicAudio.addEventListener("pause", () => stopKaraokeLoop());
+    musicAudio.addEventListener("play", () => {
+      if (karaokeModeEnabled && karaokeHasTimedSegment) {
+        stopKaraokeLoop();
+        karaokeRafId = requestAnimationFrame(stepKaraokeLoop);
+      }
     });
 
     musicAudio.addEventListener("timeupdate", () => {
+      if (!mpIsSeeking && mpSeekRange && Number.isFinite(musicAudio.duration) && musicAudio.duration > 0) {
+        mpSeekRange.value = String(Math.round((musicAudio.currentTime / musicAudio.duration) * 1000));
+      }
+      if (mpTimeLabel) {
+        mpTimeLabel.textContent = `${formatSecMMSS(musicAudio.currentTime)} / ${formatSecMMSS(musicAudio.duration)}`;
+      }
       if (currentTrackIdx < 0 || !playlist[currentTrackIdx]) return;
       const track = playlist[currentTrackIdx];
       const timed = (track.lyrics || []).filter(x => typeof x.timeSec === "number");
       if (!timed.length) return;
-      const t = musicAudio.currentTime;
+      const t = Math.max(0, musicAudio.currentTime + lyricOffsetSec);
       let activeIdx = 0;
       for (let i = 0; i < timed.length; i++) {
         if (t >= timed[i].timeSec) activeIdx = i;
@@ -2342,6 +3333,11 @@
       }
       const origIdx = track.lyrics.indexOf(timed[activeIdx]);
       if (origIdx >= 0) publishTrackLyricLine(currentTrackIdx, origIdx, false);
+      if (timed[activeIdx]) {
+        const startSec = timed[activeIdx].timeSec;
+        const nextSec = timed[activeIdx + 1]?.timeSec ?? (startSec + 4);
+        syncKaraokeSegment(startSec, nextSec);
+      }
     });
 
     btnAutoLyricCycle.addEventListener("click", () => {
@@ -2438,8 +3434,14 @@
           });
         });
 
-        if (currentTrackIdx === -1) playTrack(0);
-        else renderPlaylistUI();
+        if (currentTrackIdx === -1 && playlist.length) {
+          currentTrackIdx = 0;
+          lyricTextArea.value = playlist[0].rawLyric || "";
+          document.getElementById("micPt").textContent = `🎵 [M1] ${playlist[0].name} (pronta — aperte Play ou diga "tocar música")`;
+        }
+        renderPlaylistUI();
+        toggleControlsPanel(true);
+        if (playlistList) playlistList.scrollTop = 0;
         showFeedback(`Pasta carregada: ${toAdd.length} música(s), ${matchedLyrics} legenda(s) vinculada(s).`);
         musicFolderInput.value = "";
       });
@@ -2464,9 +3466,597 @@
       handleMemberJoin(s.user, s.avatar);
     });
     btnTestMic.addEventListener("click", () => {
-      if (!fifthLangSelect.value) fifthLangSelect.value = "fr";
       updateMySubtitle("Obrigado por assistir à live! Sejam todos muito bem-vindos!");
     });
+
+    // =========================================================================
+    // PLAYLIST DE URL (YOUTUBE / YOUTUBE MUSIC) COM CAPA NO PAINEL DE CHAT
+    // =========================================================================
+    const MAX_YT_PLAYLIST = 50;
+    const ytSingleUrlInput = document.getElementById("ytSingleUrlInput");
+    const btnYtAddSingle = document.getElementById("btnYtAddSingle");
+    const ytBulkTextInput = document.getElementById("ytBulkTextInput");
+    const btnYtAddBulk = document.getElementById("btnYtAddBulk");
+    const btnYtClear = document.getElementById("btnYtClear");
+    const btnYtPrev = document.getElementById("btnYtPrev");
+    const btnYtPlayPause = document.getElementById("btnYtPlayPause");
+    const btnYtNext = document.getElementById("btnYtNext");
+    const ytPlaylistList = document.getElementById("ytPlaylistList");
+    const ytPlCountLabel = document.getElementById("ytPlCountLabel");
+    const ytPlNowPlaying = document.getElementById("ytPlNowPlaying");
+
+    let ytPlaylist = []; // { id, url, title, thumb }
+    let ytCurrentIdx = -1;
+    let ytPlayer = null;
+    let ytApiReady = false;
+    let ytIsPlaying = false;
+    let ytPendingVideoId = null;
+
+    function extractYouTubeVideoId(rawUrl) {
+      const s = String(rawUrl || "").trim();
+      if (!s) return null;
+      const patterns = [
+        /[?&]v=([a-zA-Z0-9_-]{11})/,
+        /youtu\.be\/([a-zA-Z0-9_-]{11})/,
+        /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/,
+        /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/,
+        /music\.youtube\.com\/watch\?[^\s]*v=([a-zA-Z0-9_-]{11})/
+      ];
+      for (const p of patterns) {
+        const m = s.match(p);
+        if (m && m[1]) return m[1];
+      }
+      return null;
+    }
+
+    function extractAllYouTubeUrls(text) {
+      const raw = String(text || "");
+      const urlRegex = /https?:\/\/[^\s"'<>]+/gi;
+      const matches = raw.match(urlRegex) || [];
+      const seen = new Set();
+      const out = [];
+      for (const u of matches) {
+        const cleanUrl = u.replace(/[),.;!?]+$/g, "");
+        const vid = extractYouTubeVideoId(cleanUrl);
+        if (vid && !seen.has(vid)) {
+          seen.add(vid);
+          out.push({
+            id: vid,
+            url: cleanUrl,
+            title: `YouTube Music (${vid})`,
+            thumb: `https://img.youtube.com/vi/${vid}/hqdefault.jpg`
+          });
+        }
+      }
+      return out;
+    }
+
+    async function fetchYouTubeTitle(item) {
+      try {
+        const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent("https://www.youtube.com/watch?v=" + item.id)}&format=json`;
+        const res = await fetch(oembedUrl);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.title) {
+            item.title = data.title;
+            renderYtPlaylistUI();
+            if (ytPlaylist[ytCurrentIdx]?.id === item.id) {
+              showYtOnChatPanel(item);
+            }
+          }
+        }
+      } catch {}
+    }
+
+    function saveYtPlaylist() {
+      try {
+        localStorage.setItem(STORAGE_KEY + "_yt", JSON.stringify(ytPlaylist));
+      } catch {}
+    }
+
+    function loadYtPlaylist() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY + "_yt");
+        if (!raw) return;
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) {
+          ytPlaylist = arr.slice(0, MAX_YT_PLAYLIST).filter(x => x && x.id);
+        }
+      } catch {}
+    }
+
+    function showYtOnChatPanel(item) {
+      if (!item) return;
+      if (chatAvatar) {
+        const px = Math.max(28, Math.min(220, Number(ytCoverSizeRange?.value) || 112));
+        chatAvatar.classList.add("cover-square");
+        chatAvatar.style.width = `${px}px`;
+        chatAvatar.style.height = `${px}px`;
+        chatAvatar.style.minWidth = `${px}px`;
+        chatAvatar.innerHTML = `<img src="${item.thumb}" alt="Capa" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block;" />`;
+      }
+      const origEl = document.getElementById("chatOriginal");
+      const transEl = document.getElementById("chatTranslated");
+      if (chatLangBadge) chatLangBadge.textContent = "🎵 YOUTUBE MUSIC";
+      if (origEl) origEl.textContent = `Tocando agora • URL #${ytCurrentIdx + 1}/${ytPlaylist.length}`;
+      if (transEl) transEl.textContent = item.title;
+      if (mpTrackTitle) mpTrackTitle.textContent = `🎵 [YT ${ytCurrentIdx + 1}/${ytPlaylist.length}] ${item.title}`;
+      if (musicPlayerPanel) musicPlayerPanel.style.display = "flex";
+      if (mpBtnPlayPause) mpBtnPlayPause.textContent = ytIsPlaying ? "⏸️ Pausar" : "▶️ Tocar";
+      renderChatExtras([]);
+      applyAppearance(false);
+    }
+
+    function renderYtPlaylistUI() {
+      if (ytPlCountLabel) ytPlCountLabel.textContent = `URLs: ${ytPlaylist.length} / ${MAX_YT_PLAYLIST} músicas`;
+      const active = ytCurrentIdx >= 0 ? ytPlaylist[ytCurrentIdx] : null;
+      if (ytPlNowPlaying) ytPlNowPlaying.textContent = active ? `#${ytCurrentIdx + 1}: ${active.title}` : "Nenhuma";
+
+      if (!ytPlaylistList) return;
+      ytPlaylistList.innerHTML = "";
+      if (!ytPlaylist.length) {
+        const empty = document.createElement("div");
+        empty.style.cssText = "font-size:10px;color:#94a3b8;padding:6px;text-align:center;";
+        empty.textContent = "Nenhuma URL na lista. Cole um link ou um texto com URLs.";
+        ytPlaylistList.appendChild(empty);
+        return;
+      }
+
+      ytPlaylist.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "playlist-item" + (idx === ytCurrentIdx ? " active" : "");
+
+        const thumbPx = Math.max(28, Math.min(220, Number(ytCoverSizeRange?.value) || 112));
+        const listThumbPx = Math.max(28, Math.min(120, Math.round(thumbPx * 0.55)));
+        const img = document.createElement("img");
+        img.src = item.thumb;
+        img.alt = "";
+        img.style.cssText = `width:${listThumbPx}px;height:${listThumbPx}px;object-fit:cover;border-radius:6px;flex-shrink:0;`;
+
+        const main = document.createElement("div");
+        main.className = "playlist-item-main";
+        const title = document.createElement("span");
+        title.textContent = `${idx + 1}. ${item.title}`;
+        main.appendChild(title);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "mini-btn danger-btn";
+        delBtn.textContent = "🗑️";
+        delBtn.title = "Remover URL";
+        delBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          ytPlaylist.splice(idx, 1);
+          if (idx === ytCurrentIdx) {
+            ytCurrentIdx = ytPlaylist.length ? Math.min(idx, ytPlaylist.length - 1) : -1;
+            if (ytCurrentIdx === -1 && ytPlayer?.stopVideo) ytPlayer.stopVideo();
+          } else if (idx < ytCurrentIdx) {
+            ytCurrentIdx--;
+          }
+          saveYtPlaylist();
+          renderYtPlaylistUI();
+        });
+
+        row.appendChild(img);
+        row.appendChild(main);
+        row.appendChild(delBtn);
+        row.addEventListener("click", () => playYtTrack(idx));
+        ytPlaylistList.appendChild(row);
+      });
+    }
+
+    function ensureYouTubeIframeApi() {
+      if (document.getElementById("ytIframeApiScript")) return;
+      const tag = document.createElement("script");
+      tag.id = "ytIframeApiScript";
+      tag.src = "https://www.youtube.com/iframe_api";
+      document.head.appendChild(tag);
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytApiReady = true;
+      const isHttp = /^https?:/i.test(window.location.protocol);
+      const pVars = {
+        autoplay: 1,
+        controls: 0,
+        playsinline: 1,
+        rel: 0
+      };
+      if (isHttp) {
+        pVars.origin = window.location.origin;
+      }
+
+      ytPlayer = new YT.Player("ytPlayerMount", {
+        height: "16",
+        width: "16",
+        host: "https://www.youtube-nocookie.com",
+        playerVars: pVars,
+        events: {
+          onReady: (ev) => {
+            try {
+              const ifr = ev.target?.getIframe?.();
+              if (ifr) {
+                ifr.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+                ifr.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
+              }
+            } catch {}
+            if (ytPendingVideoId) {
+              const id = ytPendingVideoId;
+              ytPendingVideoId = null;
+              try {
+                ytPlayer.loadVideoById({ videoId: id });
+                ytPlayer.unMute?.();
+                ytPlayer.setVolume?.(100);
+                ytPlayer.playVideo?.();
+              } catch {}
+            }
+          },
+          onError: (ev) => {
+            const code = ev?.data;
+            ytIsPlaying = false;
+            if (btnYtPlayPause) btnYtPlayPause.textContent = "▶️ Tocar";
+            if (mpBtnPlayPause) mpBtnPlayPause.textContent = "▶️ Tocar";
+            if (code === 150 || code === 101) {
+              showFeedback("YouTube bloqueou embed nesta faixa (erro 150/101)", true);
+              const origEl = document.getElementById("chatOriginal");
+              if (origEl) origEl.textContent = "Bloqueado para embed pelo YouTube (tente outra faixa ou abra no app)";
+            } else if (code === 153) {
+              showFeedback("Erro 153: abra via GitHub Pages (https://) ou localhost", true);
+              const origEl = document.getElementById("chatOriginal");
+              if (origEl) origEl.textContent = "Erro 153 do YouTube (falta de Referer — abra via https:// ou localhost)";
+            } else if (code === 2) {
+              showFeedback("ID de vídeo do YouTube inválido", true);
+            } else {
+              showFeedback(`Erro ao tocar YouTube (código ${code})`, true);
+            }
+          },
+          onStateChange: (ev) => {
+            if (ev.data === YT.PlayerState.PLAYING) {
+              ytIsPlaying = true;
+              if (btnYtPlayPause) btnYtPlayPause.textContent = "⏸️ Pausar";
+              if (mpBtnPlayPause) mpBtnPlayPause.textContent = "⏸️ Pausar";
+            } else if (ev.data === YT.PlayerState.PAUSED) {
+              ytIsPlaying = false;
+              if (btnYtPlayPause) btnYtPlayPause.textContent = "▶️ Tocar";
+              if (mpBtnPlayPause) mpBtnPlayPause.textContent = "▶️ Tocar";
+            } else if (ev.data === YT.PlayerState.ENDED) {
+              ytIsPlaying = false;
+              if (ytPlaylist.length > 0) playYtTrack(ytCurrentIdx + 1);
+            }
+          }
+        }
+      });
+    };
+
+    function playYtTrack(idx) {
+      if (!ytPlaylist.length) return;
+      // Pausa áudio local se estiver tocando para não sobrepor
+      try { musicAudio.pause(); } catch {}
+      ytCurrentIdx = ((idx % ytPlaylist.length) + ytPlaylist.length) % ytPlaylist.length;
+      const item = ytPlaylist[ytCurrentIdx];
+      ytIsPlaying = true;
+      if (btnYtPlayPause) btnYtPlayPause.textContent = "⏸️ Pausar";
+      if (mpBtnPlayPause) mpBtnPlayPause.textContent = "⏸️ Pausar";
+      showYtOnChatPanel(item);
+      renderYtPlaylistUI();
+      ensureYouTubeIframeApi();
+      if (window.location.protocol === "file:") {
+        showFeedback("Abra via GitHub Pages ou http://localhost para o YouTube tocar", true);
+      }
+      if (ytPlayer && typeof ytPlayer.loadVideoById === "function") {
+        try {
+          ytPlayer.loadVideoById({ videoId: item.id });
+          ytPlayer.unMute?.();
+          ytPlayer.setVolume?.(100);
+          ytPlayer.playVideo?.();
+        } catch {
+          ytPendingVideoId = item.id;
+        }
+      } else {
+        ytPendingVideoId = item.id;
+      }
+    }
+
+    function toggleYtPlayPause() {
+      if (!ytPlaylist.length) return;
+      if (ytCurrentIdx === -1) { playYtTrack(0); return; }
+      if (!ytPlayer || typeof ytPlayer.getPlayerState !== "function") {
+        playYtTrack(ytCurrentIdx);
+        return;
+      }
+      if (ytIsPlaying) {
+        try { ytPlayer.pauseVideo(); } catch {}
+      } else {
+        try { ytPlayer.playVideo(); } catch {}
+      }
+    }
+
+    function addYtItems(newItems) {
+      const available = MAX_YT_PLAYLIST - ytPlaylist.length;
+      if (available <= 0) {
+        showFeedback("Limite de 50 URLs atingido!", true);
+        return 0;
+      }
+      const existing = new Set(ytPlaylist.map(x => x.id));
+      let added = 0;
+      for (const it of newItems) {
+        if (added >= available) break;
+        if (existing.has(it.id)) continue;
+        existing.add(it.id);
+        ytPlaylist.push(it);
+        fetchYouTubeTitle(it);
+        added++;
+      }
+      saveYtPlaylist();
+      renderYtPlaylistUI();
+      return added;
+    }
+
+    if (btnYtAddSingle) {
+      btnYtAddSingle.addEventListener("click", () => {
+        const raw = ytSingleUrlInput?.value.trim() || "";
+        const found = extractAllYouTubeUrls(raw);
+        if (!found.length) {
+          showFeedback("URL do YouTube / Music inválida", true);
+          return;
+        }
+        const added = addYtItems(found);
+        ytSingleUrlInput.value = "";
+        showFeedback(added ? "URL adicionada à playlist!" : "URL já está na lista", !added);
+      });
+    }
+
+    if (btnYtAddBulk) {
+      btnYtAddBulk.addEventListener("click", () => {
+        const raw = ytBulkTextInput?.value || "";
+        const found = extractAllYouTubeUrls(raw);
+        if (!found.length) {
+          showFeedback("Nenhuma URL do YouTube encontrada no texto", true);
+          return;
+        }
+        const added = addYtItems(found);
+        ytBulkTextInput.value = "";
+        showFeedback(`${added} URL(s) lida(s) e adicionada(s) à playlist!`);
+      });
+    }
+
+    if (btnYtClear) {
+      btnYtClear.addEventListener("click", () => {
+        ytPlaylist = [];
+        ytCurrentIdx = -1;
+        ytIsPlaying = false;
+        if (ytPlayer?.stopVideo) try { ytPlayer.stopVideo(); } catch {}
+        saveYtPlaylist();
+        renderYtPlaylistUI();
+        showFeedback("Playlist de URLs limpa");
+      });
+    }
+
+    if (btnYtPrev) btnYtPrev.addEventListener("click", () => playYtTrack(ytCurrentIdx - 1));
+    if (btnYtNext) btnYtNext.addEventListener("click", () => playYtTrack(ytCurrentIdx + 1));
+    if (btnYtPlayPause) btnYtPlayPause.addEventListener("click", toggleYtPlayPause);
+
+    // Faz os botões do painel superior de música (⏮️ / ▶️ / ⏭️) controlarem YouTube Music quando ele estiver ativo
+    if (mpBtnPrev) mpBtnPrev.addEventListener("click", (e) => {
+      if (ytIsPlaying || (ytCurrentIdx >= 0 && musicAudio.paused)) {
+        e.stopImmediatePropagation();
+        playYtTrack(ytCurrentIdx - 1);
+      }
+    }, true);
+    if (mpBtnNext) mpBtnNext.addEventListener("click", (e) => {
+      if (ytIsPlaying || (ytCurrentIdx >= 0 && musicAudio.paused)) {
+        e.stopImmediatePropagation();
+        playYtTrack(ytCurrentIdx + 1);
+      }
+    }, true);
+    if (mpBtnPlayPause) mpBtnPlayPause.addEventListener("click", (e) => {
+      if (ytIsPlaying || (ytCurrentIdx >= 0 && musicAudio.paused)) {
+        e.stopImmediatePropagation();
+        toggleYtPlayPause();
+      }
+    }, true);
+
+    // =========================================================================
+    // FILA UNIFICADA (MÚSICAS LOCAIS + URLS YOUTUBE MUSIC EM ORDEM)
+    // =========================================================================
+    let unifiedQueue = []; // { kind: 'local' | 'yt', index: number }
+    let unifiedCursor = -1;
+    let activeSourceKind = null; // 'local' | 'yt' | null
+
+    function rebuildUnifiedQueue(keepCurrent = true) {
+      const prevItem = (keepCurrent && unifiedCursor >= 0 && unifiedQueue[unifiedCursor])
+        ? unifiedQueue[unifiedCursor]
+        : null;
+
+      const list = [];
+      playlist.forEach((_, idx) => list.push({ kind: "local", index: idx }));
+      ytPlaylist.forEach((_, idx) => list.push({ kind: "yt", index: idx }));
+      unifiedQueue = list;
+
+      if (!unifiedQueue.length) {
+        unifiedCursor = -1;
+        activeSourceKind = null;
+        return;
+      }
+
+      if (prevItem) {
+        const foundIdx = unifiedQueue.findIndex(
+          entry => entry.kind === prevItem.kind && entry.index === prevItem.index
+        );
+        unifiedCursor = foundIdx >= 0 ? foundIdx : 0;
+      } else if (unifiedCursor < 0) {
+        unifiedCursor = 0;
+      }
+    }
+
+    function playUnifiedAt(cursorIdx) {
+      rebuildUnifiedQueue(true);
+      if (!unifiedQueue.length) return;
+      unifiedCursor = ((cursorIdx % unifiedQueue.length) + unifiedQueue.length) % unifiedQueue.length;
+      const entry = unifiedQueue[unifiedCursor];
+      activeSourceKind = entry.kind;
+
+      if (entry.kind === "local") {
+        if (ytPlayer?.pauseVideo) try { ytPlayer.pauseVideo(); } catch {}
+        ytIsPlaying = false;
+        if (btnYtPlayPause) btnYtPlayPause.textContent = "▶️ Tocar";
+        playTrack(entry.index);
+      } else {
+        try { musicAudio.pause(); } catch {}
+        if (btnPlayPauseTrack) btnPlayPauseTrack.textContent = "▶️ Tocar";
+        playYtTrack(entry.index);
+      }
+    }
+
+    function stepUnifiedTrack(delta) {
+      rebuildUnifiedQueue(true);
+      if (!unifiedQueue.length) return;
+      if (unifiedCursor < 0) {
+        const curKind = ytIsPlaying ? "yt" : "local";
+        const curIdx = curKind === "yt" ? ytCurrentIdx : currentTrackIdx;
+        const found = unifiedQueue.findIndex(e => e.kind === curKind && e.index === curIdx);
+        unifiedCursor = found >= 0 ? found : 0;
+      }
+      playUnifiedAt(unifiedCursor + delta);
+    }
+
+    function toggleUnifiedPlayPause() {
+      rebuildUnifiedQueue(true);
+      if (!unifiedQueue.length) return;
+      if (activeSourceKind === "yt" || ytIsPlaying) {
+        toggleYtPlayPause();
+        return;
+      }
+      if (currentTrackIdx === -1 && playlist.length === 0 && ytPlaylist.length > 0) {
+        playUnifiedAt(0);
+        return;
+      }
+      if (currentTrackIdx === -1) { playTrack(0); return; }
+      if (musicAudio.paused) {
+        musicAudio.play().catch(() => {});
+        btnPlayPauseTrack.textContent = "⏸️ Pausar";
+      } else {
+        musicAudio.pause();
+        btnPlayPauseTrack.textContent = "▶️ Tocar";
+      }
+    }
+
+    // Hook addYtItems to append into unified order and sync cursor
+    const _origAddYtItems = addYtItems;
+    addYtItems = function (newItems) {
+      const added = _origAddYtItems(newItems);
+      const prevLen = unifiedQueue.length;
+      rebuildUnifiedQueue(true);
+      if (added > 0 && unifiedCursor < 0) {
+        unifiedCursor = prevLen;
+      }
+      return added;
+    };
+
+    // Hook local playlist & YT ended callbacks to advance seamlessly across ALL tracks in order
+    const _origPlayTrack = playTrack;
+    playTrack = function (idx) {
+      activeSourceKind = "local";
+      const found = unifiedQueue.findIndex(e => e.kind === "local" && e.index === idx);
+      if (found >= 0) unifiedCursor = found;
+      return _origPlayTrack(idx);
+    };
+
+    const _origPlayYtTrack = playYtTrack;
+    playYtTrack = function (idx) {
+      activeSourceKind = "yt";
+      const found = unifiedQueue.findIndex(e => e.kind === "yt" && e.index === idx);
+      if (found >= 0) unifiedCursor = found;
+      return _origPlayYtTrack(idx);
+    };
+
+    // Override top music player bar buttons to cycle through ALL songs (local + URL) in order
+    if (mpBtnPrev) {
+      mpBtnPrev.onclick = (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        stepUnifiedTrack(-1);
+      };
+    }
+    if (mpBtnNext) {
+      mpBtnNext.onclick = (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        stepUnifiedTrack(1);
+      };
+    }
+    if (mpBtnPlayPause) {
+      mpBtnPlayPause.onclick = (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        toggleUnifiedPlayPause();
+      };
+    }
+
+    // Override voice command handlers for nextTrack / prevTrack / playMusic / pauseMusic
+    const _origDetectVoiceCommands = detectVoiceCommands;
+    detectVoiceCommands = function (text) {
+      return _origDetectVoiceCommands(text);
+    };
+
+    // Ensure local audio end advances unified queue
+    musicAudio.onended = () => {
+      stopKaraokeLoop();
+      karaokeHasTimedSegment = false;
+      stepUnifiedTrack(1);
+    };
+
+    // Also update renderPlaylistUI to keep unified order in sync
+    const _origRenderPlaylistUI = renderPlaylistUI;
+    renderPlaylistUI = function () {
+      _origRenderPlaylistUI();
+      rebuildUnifiedQueue(true);
+    };
+
+
+    const btnYtOpenExternal = document.getElementById("btnYtOpenExternal");
+    if (btnYtOpenExternal) {
+      btnYtOpenExternal.addEventListener("click", () => {
+        const cur = ytCurrentIdx >= 0 ? ytPlaylist[ytCurrentIdx] : ytPlaylist[0];
+        if (!cur) { showFeedback("Nenhuma URL na lista", true); return; }
+        window.open(cur.url || `https://music.youtube.com/watch?v=${cur.id}`, "_blank", "noopener,noreferrer");
+      });
+    }
+
+    const ytCoverSizeRange = document.getElementById("ytCoverSizeRange");
+    const ytCoverSizeVal = document.getElementById("ytCoverSizeVal");
+
+    function applyYtCoverSize(save = true) {
+      const px = Math.max(28, Math.min(220, Number(ytCoverSizeRange?.value) || 112));
+      if (ytCoverSizeRange) ytCoverSizeRange.value = String(px);
+      if (ytCoverSizeVal) ytCoverSizeVal.textContent = `${px}px`;
+      if (chatAvatar && chatAvatar.classList.contains("cover-square")) {
+        chatAvatar.style.width = `${px}px`;
+        chatAvatar.style.height = `${px}px`;
+        chatAvatar.style.minWidth = `${px}px`;
+      }
+      if (save) {
+        try { localStorage.setItem(STORAGE_KEY + "_yt_cover", String(px)); } catch {}
+      }
+      renderYtPlaylistUI();
+    }
+
+    try {
+      const savedPx = Number(localStorage.getItem(STORAGE_KEY + "_yt_cover"));
+      if (savedPx >= 28 && savedPx <= 220 && ytCoverSizeRange) {
+        ytCoverSizeRange.value = String(savedPx);
+      }
+    } catch {}
+
+    if (ytCoverSizeRange) {
+      ytCoverSizeRange.addEventListener("input", () => applyYtCoverSize(true));
+      ytCoverSizeRange.addEventListener("change", () => applyYtCoverSize(true));
+    }
+
+    loadYtPlaylist();
+    applyYtCoverSize(false);
+    rebuildUnifiedQueue(false);
+
   </script>
 </body>
 </html>
