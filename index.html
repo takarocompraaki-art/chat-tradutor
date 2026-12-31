@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Legenda Bilíngue v21 - TikFinity Live</title>
+  <title>Legenda Bilíngue v25 - TikFinity Live</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -162,6 +162,7 @@
     }
     .tr-flag.extra { background: rgba(56, 189, 248, 0.48); }
     .tr-flag.fifth { background: rgba(250, 204, 21, 0.35); color: #fef08a; }
+    .tr-flag.sixth { background: rgba(34, 197, 94, 0.35); color: #bbf7d0; }
     .music-all-langs-grid {
       display: none;
       flex-direction: column;
@@ -444,7 +445,7 @@
         <option value="ar-SA">Árabe (AR)</option>
       </select>
     </label>
-    <label>5ª língua (comando de voz):
+    <label>5ª língua — texto ("trocar para texto italiano"):
       <select id="fifthLangSelect">
         <option value="">Nenhuma (aguardando voz)</option>
         <option value="fr">Francês (FR)</option>
@@ -454,6 +455,26 @@
         <option value="ru">Russo (RU)</option>
         <option value="zh-CN">Chinês (ZH)</option>
         <option value="ar">Árabe (AR)</option>
+        <option value="ja">Japonês (JP)</option>
+        <option value="en">Inglês (EN)</option>
+        <option value="es">Espanhol (ES)</option>
+        <option value="pt">Português (PT)</option>
+      </select>
+    </label>
+    <label>6ª linha — áudio do mic ("trocar para alemão"):
+      <select id="sixthAudioLangSelect">
+        <option value="">Nenhuma (aguardando voz)</option>
+        <option value="fr">Francês (FR)</option>
+        <option value="de">Alemão (DE)</option>
+        <option value="it">Italiano (IT)</option>
+        <option value="ko">Coreano (KO)</option>
+        <option value="ru">Russo (RU)</option>
+        <option value="zh-CN">Chinês (ZH)</option>
+        <option value="ar">Árabe (AR)</option>
+        <option value="ja">Japonês (JP)</option>
+        <option value="en">Inglês (EN)</option>
+        <option value="es">Espanhol (ES)</option>
+        <option value="pt">Português (PT)</option>
       </select>
     </label>
     <div class="media-block">
@@ -490,9 +511,31 @@
         <option value="male">Masculina (preferencial)</option>
       </select>
     </label>
+    <label>Espera da frase do mic (segundos):
+      <span style="display:flex;align-items:center;gap:4px;">
+        <input type="range" id="micWaitSecRange" min="0.5" max="4" step="0.5" value="1.5" />
+        <span class="val-tag" id="micWaitSecVal">1.5s</span>
+      </span>
+    </label>
     <label>Ler minha fala em voz alta (Maria/Daniel/Google): <input type="checkbox" id="speakMyMicToggle" /></label>
     <label>Voz da minha fala: <select id="myVoiceSelect"></select></label>
     <label>Falar minha fala na língua do chat: <input type="checkbox" id="speakMicNativeToggle" checked /></label>
+    <label>Falar minha fala sempre em (fixo):
+      <select id="fixedOutputLangSelect">
+        <option value="">Desligado (usar só idioma do chat)</option>
+        <option value="zh-CN">Chinês (ZH)</option>
+        <option value="ja">Japonês (JP)</option>
+        <option value="en">Inglês (EN)</option>
+        <option value="es">Espanhol (ES)</option>
+        <option value="fr">Francês (FR)</option>
+        <option value="de">Alemão (DE)</option>
+        <option value="it">Italiano (IT)</option>
+        <option value="ko">Coreano (KO)</option>
+        <option value="ru">Russo (RU)</option>
+        <option value="ar">Árabe (AR)</option>
+        <option value="pt">Português (PT)</option>
+      </select>
+    </label>
     <label>Ler chat em voz alta: <input type="checkbox" id="ttsEnabled" checked /></label>
 
     <div class="btn-row">
@@ -538,7 +581,13 @@
       <div class="panel-bg-tint" id="micBgTint"></div>
       <div class="panel-content">
         <div class="panel-header">
-          <span>🎙️ Você falando</span>
+          <span style="display:flex;align-items:center;gap:6px;">
+            <span>🎙️ Você falando</span>
+            <span id="micReplyTarget" style="display:none;align-items:center;gap:5px;background:rgba(56,189,248,0.2);border:1px solid rgba(56,189,248,0.5);border-radius:999px;padding:1px 7px 1px 2px;font-size:10px;color:#e0f2fe;text-transform:none;letter-spacing:0;">
+              <span id="micReplyAvatar" style="width:18px;height:18px;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:#0284c7;font-size:9px;font-weight:800;"></span>
+              <span id="micReplyName"></span>
+            </span>
+          </span>
           <span class="badge" id="micStatusBadge">Mic desligado</span>
         </div>
         <div class="mic-pt" id="micPt">Pressione F2 (ou clique no canto superior direito) para configurações.</div>
@@ -548,6 +597,7 @@
           <div class="tr-line"><span class="tr-flag" id="flag3">JP</span><span id="tr3">—</span></div>
           <div class="tr-line extra-lang" id="extraMicRow" style="display:none;"><span class="tr-flag extra" id="flagExtra">CHAT</span><span id="trExtra">—</span></div>
           <div class="tr-line extra-lang" id="fifthMicRow" style="display:none;"><span class="tr-flag fifth" id="flagFifth">FR</span><span id="trFifth">—</span></div>
+          <div class="tr-line extra-lang" id="sixthMicRow" style="display:none;"><span class="tr-flag sixth" id="flagSixth">DE</span><span id="trSixth">—</span></div>
           <div class="music-all-langs-grid" id="micExtraLangsGrid"></div>
           <div class="music-all-langs-grid" id="musicAllLangsGrid"></div>
         </div>
@@ -557,7 +607,7 @@
 
   <script>
     const GREETINGS_DB = ["Olá, {user}! Seja muito bem-vindo(a) à live!", "E aí, {user}! Que bom ter você aqui com a gente!", "Bem-vindo(a), {user}! Chega mais e aproveita a transmissão!", "Oi, {user}! Estava faltando você na nossa live!", "Salve, {user}! Puxa uma cadeira e fica à vontade!", "Que alegria ver você aqui, {user}!", "Fala, {user}! Tudo bem por aí? Bem-vindo(a)!", "Atenção, pessoal: {user} acabou de chegar!", "Seja super bem-vindo(a), {user}! Como está seu dia?", "Olha só quem chegou: {user}! Bem-vindo(a) à live!", "Oi, {user}! Muito obrigado(a) por aparecer por aqui!", "Salve salve, {user}! Energia boa com você na live!", "Bem-vindo(a) de volta ou primeira vez, {user}! Fica com a gente!", "Hey, {user}! Que bom que você veio prestigiar a live!", "Chegou o reforço! Bem-vindo(a), {user}!", "Oi, {user}! Sinta-se em casa aqui no chat!", "E aí, {user}! Preparado(a) para uma live incrível?", "Que presença ilustre! Bem-vindo(a), {user}!", "Olá, {user}! Manda um oi no chat pra gente te ver!", "Bem-vindo(a), {user}! Se quiser, diz de onde você está falando!", "Fala comigo, {user}! Seja muito bem-vindo(a)!", "A festa ficou melhor agora que {user} chegou!", "Oi, {user}! Valeu demais por colar na transmissão!", "Salve, {user}! Hoje a live está especial com você aqui!", "Que show ter você por aqui, {user}!", "Olá, {user}! Aproveita, curte e participa do chat!", "Bem-vindo(a), {user}! Espero que você se divirta muito hoje!", "Opa, {user}! Chegou na hora certa!", "Oi, {user}! Que bom ver seu nome aparecendo na tela!", "Seja bem-vindo(a), {user}! Qual a boa de hoje?", "E aí, {user}! Tamo junto na live!", "Olá, {user}! Sua companhia faz toda a diferença!", "Salve, {user}! Fica à vontade pra mandar sua mensagem!", "Bem-vindo(a), {user}! Que seu dia esteja sendo ótimo!", "Olha quem tá na área: {user}!", "Oi, {user}! Chegou trazendo boas vibrações!", "Que honra receber você aqui, {user}!", "Fala, {user}! Manda aquele salve no chat!", "Bem-vindo(a), {user}! A live é sua também!", "Olá, {user}! Espero que goste do conteúdo de hoje!", "Opa! Seja muito bem-vindo(a), {user}!", "Oi, {user}! Muito feliz de você ter entrado!", "Salve, {user}! Pronto(a) pra dar boas risadas hoje?", "Bem-vindo(a), {user}! Senta no sofá virtual e relaxa!", "Chegou bem na hora, {user}! Fica com a gente!", "Olá, {user}! Obrigado(a) por passar aqui na live!", "E aí, {user}! Que bom te encontrar por aqui!", "Bem-vindo(a), {user}! Se gostar, já deixa o seu apoio!", "Fala, {user}! Boa live pra você!", "Oi, {user}! Que legal você ter aparecido!", "Seja bem-vindo(a), {user}! O chat tá liberado!", "Salve, {user}! Como estão as coisas por aí?", "Olha só, {user} entrou na transmissão! Seja bem-vindo(a)!", "Olá, {user}! Fico muito feliz com a sua visita!", "Bem-vindo(a), {user}! Hoje tá animado aqui!", "Opa, {user}! Seja super bem-vindo(a) ao nosso cantinho!", "Oi, {user}! Pode chegar chegando!", "Fala, {user}! Valeu por entrar na live!", "Que maravilha ter você aqui, {user}!", "Olá, {user}! Conta pra gente como foi seu dia!", "Bem-vindo(a), {user}! Curte a live sem pressa!", "Salve, {user}! Vamos animar esse chat!", "E aí, {user}! Que visita boa!", "Oi, {user}! Seu apoio deixa a live mais feliz!", "Seja muito bem-vindo(a), {user}! Aproveita cada minuto!", "Opa! {user} acabou de entrar! Salve!", "Olá, {user}! Pode mandar perguntas ou mensagens no chat!", "Bem-vindo(a), {user}! Estamos muito felizes com sua presença!", "Fala, {user}! Que legal ter você na audiência!", "Oi, {user}! Tudo tranquilo por aí? Bem-vindo(a)!", "Salve, {user}! Já pegou sua água ou café pra acompanhar a live?", "Bem-vindo(a), {user}! A energia aqui acabou de subir!", "Olha quem chegou pra somar: {user}!", "Olá, {user}! Sinta-se totalmente à vontade!", "Oi, {user}! Que bom que o algoritmo te trouxe aqui!", "Seja bem-vindo(a), {user}! Espero te ver mais vezes!", "E aí, {user}! Bora interagir no chat!", "Fala, {user}! Chega mais!", "Salve, {user}! Obrigado(a) por prestigiar!", "Bem-vindo(a), {user}! Aqui é só conversa boa!", "Oi, {user}! Fico feliz demais com sua chegada!", "Olá, {user}! Seja muito bem-vindo(a) ao canal!", "Opa, {user}! Que surpresa boa!", "Bem-vindo(a), {user}! Fica mais um pouquinho com a gente!", "Salve, {user}! Manda um emoji favorito no chat!", "Oi, {user}! A live ficou mais completa agora!", "Seja bem-vindo(a), {user}! Tudo de bom pra você!", "Fala, {user}! Se acomoda aí e aproveita!", "Olá, {user}! Vamos juntos fazer uma ótima live!", "E aí, {user}! Feliz em te receber!", "Bem-vindo(a), {user}! Aproveite a conversa!", "Oi, {user}! Obrigado por dedicar um tempinho à live!", "Salve, {user}! Você é muito bem-vindo(a) aqui!", "Olha só, {user} chegou! Manda um salve, galera!", "Olá, {user}! Que a live deixe seu dia mais leve!", "Bem-vindo(a), {user}! Sempre bom ter gente boa aqui!", "Fala, {user}! Já chegou chegando!", "Oi, {user}! Bem-vindo(a) à transmissão ao vivo!", "Salve, {user}! Aproveita muito!", "Seja muito bem-vindo(a), {user}! É ótimo ter você aqui!"];
-    const STORAGE_KEY = "lumia_legenda_traducao_v21";
+    const STORAGE_KEY = "lumia_legenda_traducao_v25";
 
     let lastGreetingIdx = -1;
     function nextGreeting(user) {
@@ -586,15 +636,19 @@
     const btnResetVisual = document.getElementById("btnResetVisual");
     const micLangSelect = document.getElementById("micLangSelect");
     const fifthLangSelect = document.getElementById("fifthLangSelect");
+    const sixthAudioLangSelect = document.getElementById("sixthAudioLangSelect");
     const autoMicToggle = document.getElementById("autoMicToggle");
     const showMemberJoin = document.getElementById("showMemberJoin");
     const wsUrlInput = document.getElementById("wsUrl");
     const ttsEnabled = document.getElementById("ttsEnabled");
     const toggleLang4 = document.getElementById("toggleLang4");
     const nativeVoiceGender = document.getElementById("nativeVoiceGender");
+    const micWaitSecRange = document.getElementById("micWaitSecRange");
+    const micWaitSecVal = document.getElementById("micWaitSecVal");
     const speakMyMicToggle = document.getElementById("speakMyMicToggle");
     const myVoiceSelect = document.getElementById("myVoiceSelect");
     const speakMicNativeToggle = document.getElementById("speakMicNativeToggle");
+    const fixedOutputLangSelect = document.getElementById("fixedOutputLangSelect");
     const toggleLang5 = document.getElementById("toggleLang5");
     const btnAllLangsOn = document.getElementById("btnAllLangsOn");
     const btnAllLangsOff = document.getElementById("btnAllLangsOff");
@@ -815,14 +869,17 @@
           media: mediaState,
           micLang: micLangSelect.value,
           fifthLang: fifthLangSelect.value,
+          sixthAudioLang: sixthAudioLangSelect.value,
           autoMic: Boolean(autoMicToggle.checked),
           showMember: Boolean(showMemberJoin.checked),
           wsUrl: wsUrlInput.value,
           tts: Boolean(ttsEnabled.checked),
           nativeVoiceGender: nativeVoiceGender.value || "auto",
+          micWaitSec: Number(micWaitSecRange.value) || 1.5,
           speakMyMic: Boolean(speakMyMicToggle.checked),
           myVoice: myVoiceSelect.value || "",
           speakMicNative: Boolean(speakMicNativeToggle.checked),
+          fixedOutputLang: fixedOutputLangSelect.value || "",
           langToggles: {
             l4: Boolean(toggleLang4.checked),
             l5: Boolean(toggleLang5.checked),
@@ -918,14 +975,20 @@
         }
         if (s.micLang) micLangSelect.value = s.micLang;
         if (s.fifthLang !== undefined) fifthLangSelect.value = s.fifthLang;
+        if (s.sixthAudioLang !== undefined) sixthAudioLangSelect.value = s.sixthAudioLang;
         if (s.autoMic !== undefined) autoMicToggle.checked = Boolean(s.autoMic);
         if (s.showMember !== undefined) showMemberJoin.checked = Boolean(s.showMember);
         if (s.wsUrl) wsUrlInput.value = s.wsUrl;
         if (s.tts !== undefined) ttsEnabled.checked = Boolean(s.tts);
         if (s.nativeVoiceGender) nativeVoiceGender.value = s.nativeVoiceGender;
+        if (s.micWaitSec !== undefined) {
+          micWaitSecRange.value = s.micWaitSec;
+          micWaitSecVal.textContent = `${s.micWaitSec}s`;
+        }
         if (s.speakMyMic !== undefined) speakMyMicToggle.checked = Boolean(s.speakMyMic);
         if (s.myVoice) myVoiceSelect.value = s.myVoice;
         if (s.speakMicNative !== undefined) speakMicNativeToggle.checked = Boolean(s.speakMicNative);
+        if (s.fixedOutputLang !== undefined) fixedOutputLangSelect.value = s.fixedOutputLang;
         if (s.langToggles) {
           if (s.langToggles.l4 !== undefined) toggleLang4.checked = Boolean(s.langToggles.l4);
           if (s.langToggles.l5 !== undefined) toggleLang5.checked = Boolean(s.langToggles.l5);
@@ -945,6 +1008,7 @@
       fontSizeRange.value = "18"; bgColorSelect.value = "black";
       bgOpacityRange.value = "45"; pageTransparentToggle.checked = false;
       fifthLangSelect.value = "";
+      sixthAudioLangSelect.value = "";
       Object.values(mediaSlots).forEach(slot => {
         if (slot.objectUrl) { try { URL.revokeObjectURL(slot.objectUrl); } catch {} slot.objectUrl = ""; }
         slot.scale.value = "100"; slot.fit.value = "cover"; slot.opacity.value = "100";
@@ -959,8 +1023,8 @@
     [
       fontColorSelect, fontFamilySelect, fontSizeRange,
       bgColorSelect, bgOpacityRange, pageTransparentToggle,
-      fifthLangSelect, autoMicToggle,
-      showMemberJoin, wsUrlInput, ttsEnabled, nativeVoiceGender, speakMyMicToggle, myVoiceSelect, speakMicNativeToggle
+      fifthLangSelect, sixthAudioLangSelect, autoMicToggle,
+      showMemberJoin, wsUrlInput, ttsEnabled, micWaitSecRange, nativeVoiceGender, speakMyMicToggle, myVoiceSelect, speakMicNativeToggle, fixedOutputLangSelect
     ].forEach(el => {
       el.addEventListener("input", () => applyAppearance(true));
       el.addEventListener("change", () => applyAppearance(true));
@@ -1000,6 +1064,10 @@
       showFeedback("Todos os idiomas desligados");
     });
 
+    micWaitSecRange.addEventListener("input", () => {
+      micWaitSecVal.textContent = `${Number(micWaitSecRange.value).toFixed(1)}s`;
+    });
+
     loadSettings();
     applyAppearance(false);
 
@@ -1030,8 +1098,12 @@
     const fifthMicRow = document.getElementById("fifthMicRow");
     const flagFifth = document.getElementById("flagFifth");
     const trFifth = document.getElementById("trFifth");
+    const sixthMicRow = document.getElementById("sixthMicRow");
+    const flagSixth = document.getElementById("flagSixth");
+    const trSixth = document.getElementById("trSixth");
 
     let lastExtraChatLang = "";
+    let lastForeignChatUser = null; // { user, avatarUrl, lang }
     let lastMicSpokenText = "";
     let lastUserSpeechAt = 0;
 
@@ -1039,9 +1111,9 @@
       "frances": "fr", "francês": "fr", "french": "fr",
       "alemao": "de", "alemão": "de", "german": "de",
       "italiano": "it", "italian": "it",
-      "coreano": "ko", "korean": "ko",
+      "coreano": "ko", "koreano": "ko", "korean": "ko",
       "russo": "ru", "russian": "ru",
-      "chines": "zh-CN", "chinês": "zh-CN", "chinese": "zh-CN",
+      "chines": "zh-CN", "chinês": "zh-CN", "mandarim": "zh-CN", "chinese": "zh-CN",
       "arabe": "ar", "árabe": "ar", "arabic": "ar",
       "japones": "ja", "japonês": "ja", "japanese": "ja",
       "espanhol": "es", "spanish": "es",
@@ -1049,21 +1121,45 @@
       "portugues": "pt", "português": "pt"
     };
 
-    function detectVoiceLangCommand(text) {
-      const norm = String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      const match = norm.match(/trocar para (?:a lingua |o idioma |a lingua de )?([a-z\s-]+)/);
-      if (!match) return null;
-      const candidate = match[1].trim();
+    function matchLangFromCandidate(candidate) {
+      const clean = String(candidate || "").trim();
       for (const [k, code] of Object.entries(LANG_NAME_MAP)) {
-        if (candidate.includes(k)) return code;
+        if (clean.includes(k)) return code;
       }
       return null;
+    }
+
+    function detectVoiceCommands(text) {
+      const norm = String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+
+      const turnOffAudio = /(?:trocar para desligado|desligar (?:o |a )?(?:audio|fala|voz)|audio desligado)/.test(norm);
+
+      const textMatch = norm.match(/trocar para texto (?:em |de |do |da )?([a-z\s-]+)/);
+      const textLang = textMatch ? matchLangFromCandidate(textMatch[1]) : null;
+
+      const speakMatch = norm.match(/falar em ([a-z\s-]+)/);
+      const speakLang = speakMatch ? matchLangFromCandidate(speakMatch[1]) : null;
+
+      const addMatch = norm.match(/(?:coloque|colocar|adicione|adicionar|ativa|ativar|mostre|mostrar) (?:o |a |em |legenda (?:de |do |da |em )?)?([a-z\s-]+)/);
+      const addLang = addMatch ? matchLangFromCandidate(addMatch[1]) : null;
+
+      const removeMatch = norm.match(/(?:tirar|tire|remova|remover|desativa|desativar|oculte|ocultar|esconda|esconder) (?:o |a |de |do |da |legenda (?:de |do |da |em )?)?([a-z\s-]+)/);
+      const removeLang = removeMatch ? matchLangFromCandidate(removeMatch[1]) : null;
+
+      let audioLang = null;
+      if (!turnOffAudio && !textMatch && !speakMatch && !addMatch && !removeMatch) {
+        const audioMatch = norm.match(/trocar para (?:o audio (?:de |do |da )?|a voz (?:de |do |da )?|a lingua |o idioma |a lingua de )?([a-z\s-]+)/);
+        if (audioMatch) audioLang = matchLangFromCandidate(audioMatch[1]);
+      }
+
+      return { turnOffAudio, textLang, speakLang, audioLang, addLang, removeLang };
     }
 
     function normalizeLangCode(code) {
       if (!code) return "";
       const c = String(code).toLowerCase().trim();
       if (c.startsWith("zh")) return "zh-CN";
+      if (c.startsWith("ar")) return "ar";
       return c.split("-")[0];
     }
 
@@ -1188,12 +1284,15 @@
     }
 
     function pickVoiceForLang(langCode, genderPref = "auto") {
+      if (!voices.length && "speechSynthesis" in window) {
+        voices = window.speechSynthesis.getVoices() || [];
+      }
       if (!voices.length) return null;
       const norm = String(langCode || "pt-BR").toLowerCase();
       const prefix = norm.split("-")[0];
       const matches = voices.filter(v => {
         const vl = (v.lang || "").toLowerCase();
-        return vl === norm || vl.startsWith(prefix);
+        return vl === norm || vl.startsWith(prefix + "-") || vl === prefix;
       });
       if (!matches.length) return null;
       if (genderPref === "auto") return matches[0];
@@ -1274,7 +1373,18 @@
               selected = pickVoiceForLang(bcp47, nativeVoiceGender.value);
             }
           }
-          if (selected) utter.voice = selected;
+          if (selected) {
+            utter.voice = selected;
+          } else if (!bcp47.toLowerCase().startsWith("pt")) {
+            // Tenta voz genérica por prefixo antes de desistir
+            const prefix = bcp47.toLowerCase().split("-")[0];
+            const anyMatch = voices.find(v => (v.lang || "").toLowerCase().includes(prefix));
+            if (anyMatch) {
+              utter.voice = anyMatch;
+            } else {
+              showFeedback(`Sem voz nativa para ${shortFlagLabel(bcp47)} neste navegador (tente o Edge)`, true);
+            }
+          }
 
           let done = false;
           const finish = () => {
@@ -1323,7 +1433,17 @@
         // 4ª linha: acompanha SEMPRE o último idioma estrangeiro do chat (RU -> JA -> FR etc.)
         if (normLang && normLang !== "auto" && normLang !== "pt") {
           lastExtraChatLang = normLang;
+          lastForeignChatUser = { user, avatarUrl, lang: normLang };
           flagExtra.textContent = shortFlagLabel(normLang);
+
+          const replyBox = document.getElementById("micReplyTarget");
+          const replyAv = document.getElementById("micReplyAvatar");
+          const replyName = document.getElementById("micReplyName");
+          if (replyBox && replyAv && replyName) {
+            renderAvatar(replyAv, user, avatarUrl);
+            replyName.textContent = `@${user}`;
+            replyBox.style.display = "inline-flex";
+          }
           if (lastMicSpokenText) updateMySubtitle(lastMicSpokenText, "", false);
         }
 
@@ -1444,26 +1564,35 @@
       const srcNorm = normalizeLangCode(src);
       const shownNorms = new Set([srcNorm]);
 
+      // Idiomas marcados manualmente na lista "Outras línguas na fala"
+      const extraToShow = EXTRA_LANG_CODES.filter(code => {
+        return extraLangCheckboxes[code]?.checked && normalizeLangCode(code) !== srcNorm;
+      });
+      const extraNormSet = new Set(extraToShow.map(c => normalizeLangCode(c)));
+
       // 4ª linha: idioma do chat
       const hasExtra = Boolean(toggleLang4?.checked) && Boolean(lastExtraChatLang) &&
         normalizeLangCode(lastExtraChatLang) !== srcNorm;
-      if (hasExtra) shownNorms.add(normalizeLangCode(lastExtraChatLang));
 
-      // 5ª linha: comando de voz ("trocar para francês", etc.)
+      // 5ª linha: comando de voz de texto ("trocar para texto italiano")
       const fifthCode = fifthLangSelect.value;
       const hasFifth = Boolean(toggleLang5?.checked) && Boolean(fifthCode) &&
         normalizeLangCode(fifthCode) !== srcNorm &&
-        !shownNorms.has(normalizeLangCode(fifthCode));
-      if (hasFifth) shownNorms.add(normalizeLangCode(fifthCode));
+        !extraNormSet.has(normalizeLangCode(fifthCode));
 
-      // Idiomas marcados manualmente na lista "Outras línguas na fala"
-      const extraToShow = EXTRA_LANG_CODES.filter(code => {
-        return extraLangCheckboxes[code]?.checked && !shownNorms.has(normalizeLangCode(code));
-      });
+      // 6ª linha: idioma de áudio do microfone ("trocar para alemão")
+      const sixthCode = sixthAudioLangSelect?.value || "";
+      const fixedOut = fixedOutputLangSelect?.value || "";
+      const activeAudioLang = sixthCode || fixedOut || "";
+      const hasSixth = Boolean(activeAudioLang) &&
+        normalizeLangCode(activeAudioLang) !== srcNorm &&
+        !extraNormSet.has(normalizeLangCode(activeAudioLang)) &&
+        (!hasFifth || normalizeLangCode(activeAudioLang) !== normalizeLangCode(fifthCode));
 
       const jobs = [];
       if (hasExtra) jobs.push(translateText(textSpoken, lastExtraChatLang, src));
       if (hasFifth) jobs.push(translateText(textSpoken, fifthCode, src));
+      if (hasSixth) jobs.push(translateText(textSpoken, activeAudioLang, src));
       extraToShow.forEach(code => jobs.push(translateText(textSpoken, code, src)));
 
       const results = await Promise.all(jobs);
@@ -1485,6 +1614,18 @@
         fifthMicRow.style.display = "flex";
       } else {
         fifthMicRow.style.display = "none";
+      }
+
+      let activeAudioTranslatedText = "";
+      if (hasSixth) {
+        activeAudioTranslatedText = results[rIdx++]?.translated || "—";
+        if (flagSixth && trSixth && sixthMicRow) {
+          flagSixth.textContent = shortFlagLabel(activeAudioLang);
+          trSixth.textContent = activeAudioTranslatedText;
+          sixthMicRow.style.display = "flex";
+        }
+      } else if (sixthMicRow) {
+        sixthMicRow.style.display = "none";
       }
 
       const micExtraGrid = document.getElementById("micExtraLangsGrid");
@@ -1514,7 +1655,7 @@
         }
       }
 
-      // Fala a tradução na língua nativa da última pessoa estrangeira do chat apenas quando é fala nova
+      // 1) Se o chat falou em idioma estrangeiro (ex: chinês), fala na língua do chat primeiro
       if (allowTts && !isSameSpeech && speakMicNativeToggle?.checked && hasExtra && extraTranslatedText && extraTranslatedText !== "—") {
         const normNative = `${lastExtraChatLang}::${extraTranslatedText.trim().toLowerCase()}`;
         if (!(normNative === lastNativeTtsText && nowTs - lastNativeTtsAt < 15000)) {
@@ -1523,6 +1664,23 @@
           enqueueEvent(async () => {
             await speakAndWait(extraTranslatedText, lastExtraChatLang, 15000);
           });
+        }
+      }
+
+      // 2) Depois, fala na língua escolhida em fixo / 6ª linha (ex: alemão)
+      if (allowTts && !isSameSpeech && activeAudioLang && normalizeLangCode(activeAudioLang) !== srcNorm) {
+        const fixedText = hasSixth
+          ? activeAudioTranslatedText
+          : (await translateText(cleanSpoken, activeAudioLang, src))?.translated || "";
+        if (fixedText && fixedText !== "—") {
+          const normFixed = `${activeAudioLang}::${fixedText.trim().toLowerCase()}`;
+          if (!(normFixed === lastNativeTtsText && nowTs - lastNativeTtsAt < 15000)) {
+            lastNativeTtsText = normFixed;
+            lastNativeTtsAt = nowTs;
+            enqueueEvent(async () => {
+              await speakAndWait(fixedText, activeAudioLang, 15000);
+            });
+          }
         }
       }
 
@@ -1562,20 +1720,86 @@
         btnMic.classList.add("danger"); btnMic.classList.remove("secondary");
       };
 
-      recognition.onresult = (event) => {
-        const last = event.results[event.results.length - 1];
-        const transcript = last?.[0]?.transcript?.trim();
-        if (!transcript) return;
-        lastUserSpeechAt = Date.now();
+      let micPhraseBuffer = "";
+      let micPhraseTimer = null;
 
-        const cmdLang = detectVoiceLangCommand(transcript);
-        if (cmdLang) {
-          fifthLangSelect.value = cmdLang;
-          showFeedback(`5ª linha: ${shortFlagLabel(cmdLang)}`);
-          if (lastMicSpokenText) updateMySubtitle(lastMicSpokenText, "", false);
-          return;
+      recognition.interimResults = true;
+      recognition.onresult = (event) => {
+        let finalChunk = "";
+        let interimChunk = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const res = event.results[i];
+          const txt = res?.[0]?.transcript || "";
+          if (res.isFinal) finalChunk += " " + txt;
+          else interimChunk += " " + txt;
         }
-        updateMySubtitle(transcript);
+
+        if (finalChunk.trim()) {
+          micPhraseBuffer = (micPhraseBuffer + " " + finalChunk.trim()).trim();
+        }
+
+        const preview = (micPhraseBuffer + " " + interimChunk.trim()).trim();
+        if (preview) {
+          document.getElementById("micPt").textContent = preview;
+        }
+
+        clearTimeout(micPhraseTimer);
+        const waitMs = Math.max(500, Math.round((Number(micWaitSecRange?.value) || 1.5) * 1000));
+        micPhraseTimer = setTimeout(() => {
+          const fullSentence = micPhraseBuffer.trim() || preview;
+          micPhraseBuffer = "";
+          if (!fullSentence) return;
+          lastUserSpeechAt = Date.now();
+
+          const cmds = detectVoiceCommands(fullSentence);
+          if (cmds.turnOffAudio || cmds.textLang || cmds.speakLang || cmds.audioLang || cmds.addLang || cmds.removeLang) {
+            if (cmds.turnOffAudio) {
+              sixthAudioLangSelect.value = "";
+              fixedOutputLangSelect.value = "";
+              showFeedback("Áudio fixo / 6ª linha: DESLIGADO");
+            }
+            if (cmds.textLang) {
+              fifthLangSelect.value = cmds.textLang;
+              showFeedback(`5ª linha (texto): ${shortFlagLabel(cmds.textLang)}`);
+            }
+            if (cmds.speakLang) {
+              const bcpMap = {
+                "pt": "pt-BR", "en": "en-US", "es": "es-ES", "ja": "ja-JP",
+                "fr": "fr-FR", "de": "de-DE", "it": "it-IT", "ko": "ko-KR",
+                "ru": "ru-RU", "zh-CN": "zh-CN", "ar": "ar-SA"
+              };
+              const targetMic = bcpMap[cmds.speakLang] || cmds.speakLang;
+              micLangSelect.value = targetMic;
+              if (recognition) {
+                recognition.lang = targetMic;
+                if (micActive) { try { recognition.abort(); } catch {} setTimeout(() => startMicOnce(), 350); }
+              }
+              showFeedback(`Idioma do mic: ${shortFlagLabel(cmds.speakLang)}`);
+            }
+            if (cmds.audioLang) {
+              sixthAudioLangSelect.value = cmds.audioLang;
+              fixedOutputLangSelect.value = cmds.audioLang;
+              showFeedback(`6ª linha (áudio): ${shortFlagLabel(cmds.audioLang)}`);
+            }
+            if (cmds.addLang && extraLangCheckboxes[cmds.addLang]) {
+              if (!extraLangCheckboxes[cmds.addLang].checked) {
+                extraLangCheckboxes[cmds.addLang].checked = true;
+                showFeedback(`Legenda adicionada: ${shortFlagLabel(cmds.addLang)}`);
+              } else {
+                showFeedback(`Legenda já ativa: ${shortFlagLabel(cmds.addLang)}`);
+              }
+            }
+            if (cmds.removeLang && extraLangCheckboxes[cmds.removeLang]) {
+              extraLangCheckboxes[cmds.removeLang].checked = false;
+              if (fifthLangSelect.value === cmds.removeLang) fifthLangSelect.value = "";
+              showFeedback(`Legenda removida: ${shortFlagLabel(cmds.removeLang)}`);
+            }
+            saveSettings();
+            if (lastMicSpokenText) updateMySubtitle(lastMicSpokenText, "", false);
+            return;
+          }
+          updateMySubtitle(fullSentence);
+        }, waitMs);
       };
 
       recognition.onerror = (e) => {
